@@ -93,4 +93,36 @@ window.addEventListener("message", async event => {
   }
 });
 
+/* CUSTOM */
+// AdBlocker
+if (process.argv.includes("--ytmd-adblocker")) {
+  webFrame.executeJavaScript(`
+  (function () {
+    const AD_KEYS = ["adPlacements", "playerAds", "adSlots"];
+    function pruneAds(obj) {
+      if (!obj || typeof obj !== "object") return obj;
+      for (const key of AD_KEYS) {
+        if (key in obj) delete obj[key];
+      }
+      return obj;
+    }
+
+    const origParse = JSON.parse;
+    JSON.parse = function (...args) {
+      return pruneAds(origParse.apply(this, args));
+    };
+
+    const origJson = Response.prototype.json;
+    Response.prototype.json = async function (...args) {
+      return pruneAds(await origJson.apply(this, args));
+    };
+
+    if (window.ytInitialPlayerResponse) {
+      pruneAds(window.ytInitialPlayerResponse);
+    }
+  })();
+  `);
+}
+
+//
 webFrame.executeJavaScript(scriptsRaw);

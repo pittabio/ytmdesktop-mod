@@ -65,6 +65,11 @@ const discordPresenceEnabled = ref<boolean>(integrations.discordPresenceEnabled)
 const lastFMEnabled = ref<boolean>(integrations.lastFMEnabled);
 const enhancedMediaServiceEnabled = ref<boolean>(integrations.enhancedMediaServiceEnabled);
 
+// CUSTOM
+/* AdBlocker */ const adBlockerEnabled = ref<boolean>(integrations.adBlockerEnabled);
+
+//
+
 const shortcutPlayPause = ref<string>(shortcuts.playPause);
 const shortcutNext = ref<string>(shortcuts.next);
 const shortcutPrevious = ref<string>(shortcuts.previous);
@@ -108,6 +113,11 @@ store.onDidAnyChange(async newState => {
   lastFMSessionKey.value = newState.lastfm.sessionKey;
   scrobblePercent.value = newState.lastfm.scrobblePercent;
   enhancedMediaServiceEnabled.value = newState.integrations.enhancedMediaServiceEnabled;
+
+  // CUSTOM
+  /* AdBlocker */ adBlockerEnabled.value = newState.integrations.adBlockerEnabled;
+
+  //
 
   shortcutPlayPause.value = newState.shortcuts.playPause;
   shortcutNext.value = newState.shortcuts.next;
@@ -195,6 +205,11 @@ async function settingsChanged() {
   store.set("integrations.lastFMEnabled", lastFMEnabled.value);
   store.set("lastfm.scrobblePercent", scrobblePercent.value);
   store.set("integrations.enhancedMediaServiceEnabled", enhancedMediaServiceEnabled.value);
+
+  // CUSTOM
+  /* AdBlocker */ store.set("integrations.adBlockerEnabled", adBlockerEnabled.value);
+
+  //
 
   store.set("shortcuts.playPause", shortcutPlayPause.value);
   store.set("shortcuts.next", shortcutNext.value);
@@ -628,6 +643,19 @@ function stepLastFMAuth() {
             @change="settingChangedRequiresRestart"
           />
         </div>
+
+        <!-- CUSTOM -->
+
+        <!-- AdBlocker -->
+        <YTMDSetting
+            v-model="adBlockerEnabled"
+            type="checkbox"
+            name="AdBlocker"
+            description="Blocks ads and tracking scripts in YouTube Music"
+            @change="settingsChanged"
+          />
+
+        <!-- -->
 
         <div
           v-if="currentTab === 5"

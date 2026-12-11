@@ -37,6 +37,9 @@ export type StoreSchema = {
     discordPresenceEnabled: boolean;
     lastFMEnabled: boolean;
     enhancedMediaServiceEnabled: boolean;
+
+    // CUSTOM
+    /* AdBlocker */ adBlockerEnabled: boolean;
   };
   shortcuts: {
     playPause: string;

@@ -161,11 +161,12 @@ export default class YTMViewManager extends EventEmitterService<YTMViewManagerEv
           contextIsolation: true,
           partition: app.isPackaged ? "persist:ytmview" : "persist:ytmview-dev",
           preload: path.join(__dirname, `../preload/windows/ytmview/preload.cjs`),
-          devTools: !app.isPackaged ? true : configStore.get("developer.enableDevTools"),
-          autoplayPolicy:
-            configStore.get("playback.continueWhereYouLeftOff") && configStore.get("playback.continueWhereYouLeftOffPaused")
-              ? "document-user-activation-required"
-              : "no-user-gesture-required"
+                               devTools: !app.isPackaged ? true : configStore.get("developer.enableDevTools"),
+                               additionalArguments: configStore.get("integrations.adBlockerEnabled") ? ["--ytmd-adblocker"] : [],
+                               autoplayPolicy:
+                               configStore.get("playback.continueWhereYouLeftOff") && configStore.get("playback.continueWhereYouLeftOffPaused")
+                               ? "document-user-activation-required"
+                               : "no-user-gesture-required"
         }
       }
     });
