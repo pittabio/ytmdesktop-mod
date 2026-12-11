@@ -642,20 +642,26 @@ function stepLastFMAuth() {
             beta
             @change="settingChangedRequiresRestart"
           />
-        </div>
 
-        <!-- CUSTOM -->
+          <!-- CUSTOM -->
 
-        <!-- AdBlocker -->
-        <YTMDSetting
-            v-model="adBlockerEnabled"
-            type="checkbox"
-            name="AdBlocker"
-            description="Blocks ads and tracking scripts in YouTube Music"
-            @change="settingsChanged"
+          <!-- Section header title for the custom mods -->
+          <div class="mods-section-header">
+            <p class="mods-subtitle">
+              <b>MODS</b><br>
+              Extra features added in ytmdesktop-mod
+            </p>
+          </div>
+
+          <!-- AdBlocker -->
+          <YTMDSetting
+              v-model="adBlockerEnabled"
+              type="checkbox"
+              name="AdBlocker"
+              description="Blocks ads and tracking scripts in YouTube Music"
+              @change="settingsChanged"
           />
-
-        <!-- -->
+        </div>
 
         <div
           v-if="currentTab === 5"
