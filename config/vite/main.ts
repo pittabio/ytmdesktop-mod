@@ -9,7 +9,11 @@ export default defineConfig(config => {
         build: {
             outDir: ".vite/main",
             rolldownOptions: {
-                external: ["xosms"]
+                external: ["xosms",
+
+                // CUSTOM
+                /* AdBlocker */ "@ghostery/adblocker-electron", "@ghostery/adblocker-electron-preload"
+                ]
             }
         },
         define: {

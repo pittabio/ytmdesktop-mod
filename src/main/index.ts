@@ -30,6 +30,9 @@ import PlayerStateStore from "./services/playerstatestore";
 import ProtectedAPIManager from "./services/protectedapimanager";
 import { VideoType } from "~shared/playerstatestore/types";
 
+// CUSTOM
+import AdBlocker from "./integrations/adblocker"; // import AdBlocker
+
 declare const ALL_WINDOWS_VITE_DEV_SERVER_URL: string;
 
 // Squirrel shortcut creation/removal
@@ -104,7 +107,11 @@ integrationManager.on("enable-error", (integration, error) => {
     buttons: ["Okay"]
   });
 });
-integrationManager.createIntegrations([CompanionServer, DiscordPresence, LastFM, NowPlayingNotifications, VolumeRatio, CustomCSS, EnhancedMediaService]);
+integrationManager.createIntegrations([CompanionServer, DiscordPresence, LastFM, NowPlayingNotifications, VolumeRatio, CustomCSS, EnhancedMediaService,
+
+// CUSTOM
+/* AdBlocker */ AdBlocker
+]);
 integrationManager.runHook(IntegrationManagerHook.AppBeforeReady);
 
 let tray: Tray;
@@ -609,6 +616,15 @@ app.on("ready", async () => {
   ytmViewManager.on("load-errored", () => {
     mainView.webContents?.send("ytmView:loadError", ytmViewManager.loadError);
   });
+
+  /* CUSTOM INTEGRATIONS */
+
+  //AdBlocker
+  if (configStore.get("integrations.adBlockerEnabled")) {
+    await integrationManager.getIntegration(AdBlocker)?.prepareSession();
+  }
+
+  /* */
 
   // Initially create the YTM view and attach it
   ytmViewManager.createView();

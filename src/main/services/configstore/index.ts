@@ -54,7 +54,10 @@ export default class ConfigStore extends Service {
           companionServerCORSWildcardEnabled: true,
           discordPresenceEnabled: false,
           lastFMEnabled: false,
-          enhancedMediaServiceEnabled: true
+          enhancedMediaServiceEnabled: true,
+
+          // CUSTOM
+          /* AdBlocker */ adBlockerEnabled: true
         },
         shortcuts: {
           playPause: "",

@@ -142,29 +142,54 @@ const config: ForgeConfig = {
     async packageAfterCopy(_config, buildPath, _electronVersion, platform, arch) {
       const srcRoot = path.join(__dirname, "node_modules");
       const destRoot = path.join(buildPath, "node_modules");
-      
+
       const xosmsPlatformSuffix = (() => {
         switch (platform) {
           case "linux":
-            return "-gnu"
+            return "-gnu";
           case "win32":
-            return "-msvc"
+            return "-msvc";
           default:
-            return ""
+            return "";
         }
-      })()
-      const pkgs = ["xosms", `@xosms/xosms-${platform}-${arch}${xosmsPlatformSuffix}`];
+      })();
+
+      const collectDeps = async (pkgName: string, collected = new Set<string>()) => {
+        if (collected.has(pkgName)) return collected;
+        const pkgDir = path.join(srcRoot, pkgName);
+        try {
+          if (!(await fs.stat(pkgDir)).isDirectory()) return collected;
+        } catch {
+          return collected;
+        }
+        collected.add(pkgName);
+        try {
+          const pkgJson = JSON.parse(await fs.readFile(path.join(pkgDir, "package.json"), "utf8"));
+          for (const dep of Object.keys(pkgJson.dependencies ?? {})) {
+            await collectDeps(dep, collected);
+          }
+        } catch {
+          // ignore
+        }
+        return collected;
+      };
+
+      const adblockerDeps = await collectDeps("@ghostery/adblocker-electron");
+      const pkgs = ["xosms", `@xosms/xosms-${platform}-${arch}${xosmsPlatformSuffix}`, ...adblockerDeps];
 
       await Promise.all(
         pkgs.map(async pkg => {
           const src = path.join(srcRoot, pkg);
           const dest = path.join(destRoot, pkg);
-
-          if ((await fs.stat(src)).isDirectory()) {
-            await fs.cp(src, dest, { dereference: true, recursive: true });
+          try {
+            if ((await fs.stat(src)).isDirectory()) {
+              await fs.cp(src, dest, { dereference: true, recursive: true });
+            }
+          } catch {
+            // ignore
           }
         })
-      )
+      );
     }
   }
 };

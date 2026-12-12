@@ -65,6 +65,11 @@ const discordPresenceEnabled = ref<boolean>(integrations.discordPresenceEnabled)
 const lastFMEnabled = ref<boolean>(integrations.lastFMEnabled);
 const enhancedMediaServiceEnabled = ref<boolean>(integrations.enhancedMediaServiceEnabled);
 
+// CUSTOM
+/* AdBlocker */ const adBlockerEnabled = ref<boolean>(integrations.adBlockerEnabled);
+
+//
+
 const shortcutPlayPause = ref<string>(shortcuts.playPause);
 const shortcutNext = ref<string>(shortcuts.next);
 const shortcutPrevious = ref<string>(shortcuts.previous);
@@ -108,6 +113,11 @@ store.onDidAnyChange(async newState => {
   lastFMSessionKey.value = newState.lastfm.sessionKey;
   scrobblePercent.value = newState.lastfm.scrobblePercent;
   enhancedMediaServiceEnabled.value = newState.integrations.enhancedMediaServiceEnabled;
+
+  // CUSTOM
+  /* AdBlocker */ adBlockerEnabled.value = newState.integrations.adBlockerEnabled;
+
+  //
 
   shortcutPlayPause.value = newState.shortcuts.playPause;
   shortcutNext.value = newState.shortcuts.next;
@@ -195,6 +205,11 @@ async function settingsChanged() {
   store.set("integrations.lastFMEnabled", lastFMEnabled.value);
   store.set("lastfm.scrobblePercent", scrobblePercent.value);
   store.set("integrations.enhancedMediaServiceEnabled", enhancedMediaServiceEnabled.value);
+
+  // CUSTOM
+  /* AdBlocker */ store.set("integrations.adBlockerEnabled", adBlockerEnabled.value);
+
+  //
 
   store.set("shortcuts.playPause", shortcutPlayPause.value);
   store.set("shortcuts.next", shortcutNext.value);
@@ -626,6 +641,25 @@ function stepLastFMAuth() {
             disabled-message="This integration is not available on your platform"
             beta
             @change="settingChangedRequiresRestart"
+          />
+
+          <!-- CUSTOM -->
+
+          <!-- Section header title for the custom mods -->
+          <div class="mods-section-header">
+            <span class="mods-badge">MODS</span>
+            <p class="mods-subtitle">
+              Extra features added
+            </p>
+          </div>
+
+          <!-- AdBlocker -->
+          <YTMDSetting
+              v-model="adBlockerEnabled"
+              type="checkbox"
+              name="AdBlocker"
+              description="Blocks ads and tracking scripts in YouTube Music"
+              @change="settingsChanged"
           />
         </div>
 
@@ -1160,5 +1194,32 @@ button {
 .shortcuts-tab .shortcut-title .register-error {
   margin-left: 4px;
   color: #f44336;
+}
+
+/* CUSTOM - Mods Section */
+
+.mods-section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0 12px 0;
+  padding-top: 16px;
+  border-top: 1px solid #212121;
+}
+
+.mods-badge {
+  background-color: #f44336;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.mods-subtitle {
+  margin: 0;
+  color: #969696;
+  font-size: 13px;
 }
 </style>

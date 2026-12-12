@@ -6,6 +6,9 @@ import Service, { EventEmitterService } from "../service";
 import ConfigStore from "../configstore";
 import { ServiceHost } from "../servicehost";
 
+// CUSTOM
+/* AdBlocker */ import { Constructor, DependencyConstructor, ValueAtPath } from "~shared/types";
+
 type IntegrationCreator<T> = new (...args: unknown[]) => T;
 type IntegrationManagerEventMap = {
   "enable-error": [Integration, Error];
@@ -67,6 +70,15 @@ export default class IntegrationManager extends EventEmitterService<IntegrationM
       constructedIntegration[ServiceHost.INJECT](this.#host);
       this.integrations.push(constructedIntegration);
     }
+  }
+
+  /**
+   * Find and return an integration
+   *
+   * @param integration
+   */
+  public getIntegration<T extends Integration>(integration: Constructor<T>): T | undefined {
+    return this.integrations.find(i => i instanceof integration) as T | undefined;
   }
 
   /**
