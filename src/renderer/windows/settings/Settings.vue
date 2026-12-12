@@ -647,9 +647,9 @@ function stepLastFMAuth() {
 
           <!-- Section header title for the custom mods -->
           <div class="mods-section-header">
+            <span class="mods-badge">MODS</span>
             <p class="mods-subtitle">
-              <b>MODS</b><br>
-              Extra features added in ytmdesktop-mod
+              Extra features added
             </p>
           </div>
 
@@ -1194,5 +1194,32 @@ button {
 .shortcuts-tab .shortcut-title .register-error {
   margin-left: 4px;
   color: #f44336;
+}
+
+/* CUSTOM - Mods Section */
+
+.mods-section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0 12px 0;
+  padding-top: 16px;
+  border-top: 1px solid #212121;
+}
+
+.mods-badge {
+  background-color: #f44336;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.mods-subtitle {
+  margin: 0;
+  color: #969696;
+  font-size: 13px;
 }
 </style>
