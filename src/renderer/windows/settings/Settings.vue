@@ -68,6 +68,7 @@ const enhancedMediaServiceEnabled = ref<boolean>(integrations.enhancedMediaServi
 // CUSTOM
 /* AdBlocker */ const adBlockerEnabled = ref<boolean>(integrations.adBlockerEnabled);
 /* Non-Stop */ const nonStopEnabled = ref<boolean>(integrations.nonStopEnabled);
+/* Downloader */ const downloaderEnabled = ref<boolean>(integrations.downloaderEnabled);
 
 //
 
@@ -118,6 +119,7 @@ store.onDidAnyChange(async newState => {
   // CUSTOM
   /* AdBlocker */ adBlockerEnabled.value = newState.integrations.adBlockerEnabled;
   /* Non-Stop */ nonStopEnabled.value = newState.integrations.nonStopEnabled;
+  /* Downloader */ downloaderEnabled.value = newState.integrations.downloaderEnabled;
 
   //
 
@@ -211,6 +213,7 @@ async function settingsChanged() {
   // CUSTOM
   /* AdBlocker */ store.set("integrations.adBlockerEnabled", adBlockerEnabled.value);
   /* Non-Stop */ store.set("integrations.nonStopEnabled", nonStopEnabled.value);
+  /* Downloader */ store.set("integrations.downloaderEnabled", downloaderEnabled.value);
 
   //
 
@@ -671,6 +674,15 @@ function stepLastFMAuth() {
             type="checkbox"
             name="Non-Stop playback"
             description="Automatically dismisses the 'Still listening?' prompt so music keeps playing"
+            @change="settingsChanged"
+          />
+
+          <!-- Downloader -->
+          <YTMDSetting
+            v-model="downloaderEnabled"
+            type="checkbox"
+            name="MP3 / MP4 Downloader"
+            description="Intercepts the Download option in track menus to save songs as MP3 (with cover art) or MP4"
             @change="settingsChanged"
           />
 
