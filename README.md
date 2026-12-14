@@ -21,7 +21,12 @@ All custom modifications are integrated into the v2.1.0 modular architecture and
 * **Built-in AdBlocker**
   * Network & cosmetic ad/tracker blocking powered by `@ghostery/adblocker-electron` (`fullLists`) with local binary engine caching (`adblocker-engine.bin`) and synchronous `document_start` player payload pruning (`adPlacements`, `playerAds`, `adSlots`) to prevent ads even on cold startup.
   * Can be enabled/disabled at runtime from **Settings → Integrations → MODS**.
-  * *Inspired by:* [ItsTauTvyDas/ytmdesktop-with-adblocker](https://github.com/ItsTauTvyDas/ytmdesktop-with-adblocker) (adapted to the v2.1.0 `Integration` system).
+  
+* **Non-Stop Playback**
+  * Automatically detects and confirms YouTube Music's `"Are you still listening?"` / `"Continue watching?"` inactivity prompt (`ytmusic-you-there-renderer`) and immediately resumes playback.
+  * Reacts exclusively to the idle dialog without interfering with manual pauses, global shortcuts, or OS media keys.
+  * Can be enabled/disabled at runtime from **Settings → Integrations → MODS**.
+  * Implemented directly as a native v2.1.0 `Integration` (instead of relying on legacy unmaintained browser extensions).
   
 ## 🛠️ Manual Installation & Running (BETA)
 
@@ -70,11 +75,11 @@ npm i -g @electron/build-tools
 * Debian / Ubuntu-based distros (.deb): requires `fakeroot` and `dpkg`
 * RedHat / Fedora-based distros (.rpm): requires `rpm` or `rpm-build`
 
-> **Note**: on Arch-based distros such as CachyOS, `pnpm` package works out of the box without installing dpkg or rpm-build.
+> **Note**: on Arch-based distros such as CachyOS, `pnpm package` works out of the box without installing dpkg or rpm-build.
 
 ## 🙏 Credits & Contributors
 * Upstream project: [**ytmdesktop/ytmdesktop**](https://github.com/ytmdesktop/ytmdesktop) — [original contributors](https://github.com/ytmdesktop/ytmdesktop/blob/development/README.md#contributors)
-* Modded version reference: [ItsTauTvyDas/ytmdesktop-with-adblocker](https://github.com/ItsTauTvyDas/ytmdesktop-with-adblocker)
+* *Inspired by:* [ItsTauTvyDas/ytmdesktop-with-adblocker](https://github.com/ItsTauTvyDas/ytmdesktop-with-adblocker) (adapted to the v2.1.0 `Integration` system).
 
 This project is licensed under the GPL-3.0-only license — see [LICENSE](LICENSE) for details.
 
