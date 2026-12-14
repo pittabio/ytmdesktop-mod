@@ -88,13 +88,19 @@ window.addEventListener("message", async event => {
     });
   }
 
+  /* Downloader */
+  if (event.data?.op === "ytmd-download-request" && typeof event.data.videoId === "string") {
+    ipcRenderer.send("downloader:request", event.data.videoId);
+  }
+
+  //
+
   if (event.data.op && event.data.op === "ytmd-errored") {
     ipcRenderer.send("ytmView:errored", event.data.error);
   }
 });
 
-/* CUSTOM */
-// AdBlocker
+/* AdBlocker */
 if (process.argv.includes("--ytmd-adblocker")) {
   webFrame.executeJavaScript(`
   (function () {
@@ -125,4 +131,5 @@ if (process.argv.includes("--ytmd-adblocker")) {
 }
 
 //
+
 webFrame.executeJavaScript(scriptsRaw);
