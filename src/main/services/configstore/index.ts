@@ -57,7 +57,8 @@ export default class ConfigStore extends Service {
           enhancedMediaServiceEnabled: true,
 
           // CUSTOM
-          /* AdBlocker */ adBlockerEnabled: true
+          /* AdBlocker */ adBlockerEnabled: true,
+          /* Non-Stop */ nonStopEnabled: true
         },
         shortcuts: {
           playPause: "",

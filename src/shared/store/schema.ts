@@ -40,6 +40,7 @@ export type StoreSchema = {
 
     // CUSTOM
     /* AdBlocker */ adBlockerEnabled: boolean;
+    /* Non-Stop */ nonStopEnabled: boolean;
   };
   shortcuts: {
     playPause: string;

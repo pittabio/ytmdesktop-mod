@@ -32,6 +32,7 @@ import { VideoType } from "~shared/playerstatestore/types";
 
 // CUSTOM
 import AdBlocker from "./integrations/adblocker"; // import AdBlocker
+import NonStop from "./integrations/non-stop"; // import Non-Stop
 
 declare const ALL_WINDOWS_VITE_DEV_SERVER_URL: string;
 
@@ -110,7 +111,8 @@ integrationManager.on("enable-error", (integration, error) => {
 integrationManager.createIntegrations([CompanionServer, DiscordPresence, LastFM, NowPlayingNotifications, VolumeRatio, CustomCSS, EnhancedMediaService,
 
 // CUSTOM
-/* AdBlocker */ AdBlocker
+/* AdBlocker */ AdBlocker,
+/* Non-Stop */ NonStop
 ]);
 integrationManager.runHook(IntegrationManagerHook.AppBeforeReady);
 
