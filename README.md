@@ -34,9 +34,13 @@ All custom modifications are integrated into the v2.1.0 modular architecture and
   * Automatically uses `yt-dlp`, `ffmpeg`, and `deno` from system `PATH` if already installed, or downloads missing binaries automatically on Windows, macOS, and Linux (files saved in `Downloads/YTM Downloads`).
   * Can be enabled/disabled at runtime from **Settings → Integrations → MODS**.
   
-## 🛠️ Manual Installation & Running (BETA)
+## 📥 Download (BETA)
 
-Pre-built releases are not published yet while in **BETA**. To run it manually from source, you need [Git](https://git-scm.com), [Node.js (v22+)](https://nodejs.org/en/download/), and [pnpm](https://pnpm.io/):
+Pre-built **BETA** installers for **Windows** (`.exe`), **Linux** (`.deb`, `.rpm`), and **macOS** (Intel & Apple Silicon `.zip`) are available on the [**Releases page**](https://github.com/pittabio/ytmdesktop-mod/releases).
+
+## 🛠️ Running from Source
+
+If you prefer to run it manually from source, you need [Git](https://git-scm.com), [Node.js (v22+)](https://nodejs.org/en/download/), and [pnpm](https://pnpm.io/):
   
 ```sh
 # Clone this repository
@@ -94,7 +98,7 @@ This project is licensed under the GPL-3.0-only license — see [LICENSE](LICENS
 [original-repo-img]: https://img.shields.io/badge/Upstream-ytmdesktop-121011?style=for-the-badge&logo=github
 [original-repo-url]: https://github.com/ytmdesktop/ytmdesktop
 
-[release-img]: https://img.shields.io/github/release/pittabio/ytmdesktop-mod.svg?style=for-the-badge&logo=flattr
+[release-img]: https://img.shields.io/github/v/release/pittabio/ytmdesktop-mod?include_prereleases&style=for-the-badge&logo=flattr
 [release-url]: https://github.com/pittabio/ytmdesktop-mod/releases/
 
 [download-img]:  https://img.shields.io/github/downloads/pittabio/ytmdesktop-mod/total.svg?style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyBhcmlhLWhpZGRlbj0idHJ1ZSIgZGF0YS1wcmVmaXg9ImZhcyIgZGF0YS1pY29uPSJjbG91ZC1kb3dubG9hZC1hbHQiIGNsYXNzPSJzdmctaW5saW5lLS1mYSBmYS1jbG91ZC1kb3dubG9hZC1hbHQgZmEtdy0yMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgNjQwIDUxMiI+PHBhdGggZmlsbD0iI0ZGRiIgZD0iTTUzOCAyMjdjNC0xMSA2LTIzIDYtMzVhOTYgOTYgMCAwMC0xNDktODAgMTYwIDE2MCAwIDAwLTI5OSA4OCAxNDQgMTQ0IDAgMDA0OCAyODBoMzY4YTEyOCAxMjggMCAwMDI2LTI1M3ptLTEzMyA4OEwyOTkgNDIxYy02IDYtMTYgNi0yMiAwTDE3MSAzMTVjLTEwLTEwLTMtMjcgMTItMjdoNjVWMTc2YzAtOSA3LTE2IDE2LTE2aDQ4YzkgMCAxNiA3IDE2IDE2djExMmg2NWMxNSAwIDIyIDE3IDEyIDI3eiIvPjwvc3ZnPg==
