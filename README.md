@@ -28,6 +28,12 @@ All custom modifications are integrated into the v2.1.0 modular architecture and
   * Can be enabled/disabled at runtime from **Settings → Integrations → MODS**.
   * Implemented directly as a native v2.1.0 `Integration` (instead of relying on legacy unmaintained browser extensions).
   
+* **MP3 / MP4 Downloader**
+  * Intercepts the native **Download** option in track menus (`⋮`) and opens a dedicated modal window instead of the YouTube Music Premium prompt.
+  * Supports **MP3** (up to 320 kbps / Best VBR, with embedded ID3 metadata and album cover art) and **MP4** (selectable video resolution), powered by `yt-dlp` and `ffmpeg`.
+  * Automatically uses `yt-dlp`, `ffmpeg`, and `deno` from system `PATH` if already installed, or downloads missing binaries automatically on Windows, macOS, and Linux (files saved in `Downloads/YTM Downloads`).
+  * Can be enabled/disabled at runtime from **Settings → Integrations → MODS**.
+  
 ## 🛠️ Manual Installation & Running (BETA)
 
 Pre-built releases are not published yet while in **BETA**. To run it manually from source, you need [Git](https://git-scm.com), [Node.js (v22+)](https://nodejs.org/en/download/), and [pnpm](https://pnpm.io/):
@@ -80,6 +86,7 @@ npm i -g @electron/build-tools
 ## 🙏 Credits & Contributors
 * Upstream project: [**ytmdesktop/ytmdesktop**](https://github.com/ytmdesktop/ytmdesktop) — [original contributors](https://github.com/ytmdesktop/ytmdesktop/blob/development/README.md#contributors)
 * *Inspired by:* [ItsTauTvyDas/ytmdesktop-with-adblocker](https://github.com/ItsTauTvyDas/ytmdesktop-with-adblocker) (adapted to the v2.1.0 `Integration` system).
+* **Downloader engine:** [yt-dlp/yt-dlp](https://github.com/yt-dlp/yt-dlp) & [FFmpeg](https://ffmpeg.org/)
 
 This project is licensed under the GPL-3.0-only license — see [LICENSE](LICENSE) for details.
 
