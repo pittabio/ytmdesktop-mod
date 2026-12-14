@@ -40,6 +40,10 @@ jobs:
           runtime: node@lts
           cache: true
 
+      - name: Install Linux build dependencies
+        if: matrix.os.name == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config rpm fakeroot
+
       - name: Make (${{ matrix.os.arch }})
         env:
           YTMD_UPDATE_FEED_OWNER: ${{ vars.YTMD_UPDATE_FEED_OWNER }}

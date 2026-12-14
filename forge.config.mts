@@ -62,9 +62,11 @@ const config: ForgeConfig = {
       name: "@electron-forge/publisher-github",
       config: {
         repository: {
-          owner: process.env.YTMD_UPDATE_FEED_OWNER,
-          name: process.env.YTMD_UPDATE_FEED_REPOSITORY
-        }
+          owner: process.env.YTMD_UPDATE_FEED_OWNER || "pittabio",
+          name: process.env.YTMD_UPDATE_FEED_REPOSITORY || "ytmdesktop-mod"
+        },
+        prerelease: true,
+        draft: false
       }
     }
   ],
