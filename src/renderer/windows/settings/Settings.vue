@@ -67,6 +67,7 @@ const enhancedMediaServiceEnabled = ref<boolean>(integrations.enhancedMediaServi
 
 // CUSTOM
 /* AdBlocker */ const adBlockerEnabled = ref<boolean>(integrations.adBlockerEnabled);
+/* Non-Stop */ const nonStopEnabled = ref<boolean>(integrations.nonStopEnabled);
 
 //
 
@@ -116,6 +117,7 @@ store.onDidAnyChange(async newState => {
 
   // CUSTOM
   /* AdBlocker */ adBlockerEnabled.value = newState.integrations.adBlockerEnabled;
+  /* Non-Stop */ nonStopEnabled.value = newState.integrations.nonStopEnabled;
 
   //
 
@@ -208,6 +210,7 @@ async function settingsChanged() {
 
   // CUSTOM
   /* AdBlocker */ store.set("integrations.adBlockerEnabled", adBlockerEnabled.value);
+  /* Non-Stop */ store.set("integrations.nonStopEnabled", nonStopEnabled.value);
 
   //
 
@@ -661,6 +664,17 @@ function stepLastFMAuth() {
               description="Blocks ads and tracking scripts in YouTube Music"
               @change="settingsChanged"
           />
+
+          <!-- NonStop -->
+          <YTMDSetting
+            v-model="nonStopEnabled"
+            type="checkbox"
+            name="Non-Stop playback"
+            description="Automatically dismisses the 'Still listening?' prompt so music keeps playing"
+            @change="settingsChanged"
+          />
+
+          <!-- -->
         </div>
 
         <div
