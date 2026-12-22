@@ -68,7 +68,7 @@ You can either generate a standalone runnable folder or build platform installer
 pnpm package
 ```
 
-> The packaged application will be created inside the `out/` directory (e.g. `out/YouTube Music Desktop App-linux-x64/youtube-music-desktop-app`).
+> The packaged application will be created inside the `out/` directory (e.g. `out/YouTube Music Desktop App Mod-linux-x64/youtube-music-desktop-app-mod`).
 
 * Platform installers (.deb, .rpm, .exe, .zip):
 ```
