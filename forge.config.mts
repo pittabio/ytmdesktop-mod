@@ -11,7 +11,7 @@ import path from "node:path";
 
 const config: ForgeConfig = {
   packagerConfig: {
-    executableName: "youtube-music-desktop-app",
+    executableName: "youtube-music-desktop-app-mod",
     icon: "src/assets/icons/ytmd",
     extraResource: [
       "src/assets/icons/tray.ico",
@@ -62,8 +62,10 @@ const config: ForgeConfig = {
       name: "@electron-forge/publisher-github",
       config: {
         repository: {
+          // [CUSTOM] Releases go on the fork
           owner: process.env.YTMD_UPDATE_FEED_OWNER || "pittabio",
           name: process.env.YTMD_UPDATE_FEED_REPOSITORY || "ytmdesktop-mod"
+          // [/CUSTOM]
         },
         prerelease: true,
         draft: false
@@ -162,6 +164,7 @@ const config: ForgeConfig = {
         try {
           if (!(await fs.stat(pkgDir)).isDirectory()) return collected;
         } catch {
+          console.warn(`Dependency not found: ${pkgName}`); // Console log to warn about a missing dependency
           return collected;
         }
         collected.add(pkgName);
@@ -176,7 +179,10 @@ const config: ForgeConfig = {
         return collected;
       };
 
+      // [CUSTOM: AdBlocker] Vite leaves this external, so it must be copied along with its dependencies
       const adblockerDeps = await collectDeps("@ghostery/adblocker-electron");
+      // [/CUSTOM]
+
       const pkgs = ["xosms", `@xosms/xosms-${platform}-${arch}${xosmsPlatformSuffix}`, ...adblockerDeps];
 
       await Promise.all(

@@ -158,6 +158,12 @@ export default class ConfigStore extends Service {
       }
     });
 
+    // [CUSTOM] Mod keys are missing from the config files created by the original app
+    for (const key of ["integrations.adBlockerEnabled", "integrations.nonStopEnabled", "integrations.downloaderEnabled"] as const) {
+      if (!this.conf.has(key)) this.conf.set(key, true);
+    }
+    // [/CUSTOM]
+
     if (this.conf.get("general.disableHardwareAcceleration")) {
       app.disableHardwareAcceleration();
       log.info("Hardware acceleration disabled");

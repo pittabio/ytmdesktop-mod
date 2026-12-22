@@ -37,10 +37,11 @@ All custom modifications are integrated into the v2.1.0 modular architecture and
 ## 📥 Download (BETA)
 
 Pre-built **BETA** installers for **Windows** (`.exe`), **Linux** (`.deb`, `.rpm`), and **macOS** (Intel & Apple Silicon `.zip`) are available on the [**Releases page**](https://github.com/pittabio/ytmdesktop-mod/releases).
+> **Note:** `Windows ARM64` builds are not published.
 
 ## 🛠️ Running from Source
 
-If you prefer to run it manually from source, you need [Git](https://git-scm.com), [Node.js (v22+)](https://nodejs.org/en/download/), and [pnpm](https://pnpm.io/):
+If you prefer to run it manually from source, you need [Git](https://git-scm.com), [Node.js (v22.13+)](https://nodejs.org/en/download/), and [pnpm](https://pnpm.io/):
   
 ```sh
 # Clone this repository
@@ -48,7 +49,7 @@ git clone https://github.com/pittabio/ytmdesktop-mod.git
 cd ytmdesktop-mod
 
 # Enable pnpm if not installed globally
-corepack enable
+npm install -g pnpm
 
 # Install dependencies
 pnpm install
@@ -74,15 +75,17 @@ pnpm make
 ```
 
 ### Platform Requirements for pnpm make
+<!--
 #### Windows
 
 Install the `Electron` build tools suite (includes Visual Studio build tools, Python, etc.):
 ```
 npm i -g @electron/build-tools
 ```
+-->
 
 #### Linux
-* Debian / Ubuntu-based distros (.deb): requires `fakeroot` and `dpkg`
+* Debian / Ubuntu-based distros (.deb): requires `fakeroot`, `dpkg`, `libdbus-1-dev` and `pkg-config` 
 * RedHat / Fedora-based distros (.rpm): requires `rpm` or `rpm-build`
 
 > **Note**: on Arch-based distros such as CachyOS, `pnpm package` works out of the box without installing dpkg or rpm-build.

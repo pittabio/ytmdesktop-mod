@@ -1,13 +1,12 @@
 import Integration from "../../integrations/integration";
 import log from "electron-log";
 import { StoreSchema } from "~shared/store/schema";
+// [CUSTOM] Added constructor, used by getIntegration
 import { DependencyConstructor, ValueAtPath } from "~shared/types";
+// [/CUSTOM]
 import Service, { EventEmitterService } from "../service";
 import ConfigStore from "../configstore";
 import { ServiceHost } from "../servicehost";
-
-// CUSTOM
-/* AdBlocker */ import { Constructor, DependencyConstructor, ValueAtPath } from "~shared/types";
 
 type IntegrationCreator<T> = new (...args: unknown[]) => T;
 type IntegrationManagerEventMap = {

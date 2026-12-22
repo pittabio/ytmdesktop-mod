@@ -88,19 +88,19 @@ window.addEventListener("message", async event => {
     });
   }
 
-  /* Downloader */
+  // [CUSTOM: Downloader]
   if (event.data?.op === "ytmd-download-request" && typeof event.data.videoId === "string") {
     ipcRenderer.send("downloader:request", event.data.videoId);
   }
 
-  //
+  // [/CUSTOM]
 
   if (event.data.op && event.data.op === "ytmd-errored") {
     ipcRenderer.send("ytmView:errored", event.data.error);
   }
 });
 
-/* AdBlocker */
+// [CUSTOM: AdBlocker] Removes ads before the player can load them
 if (process.argv.includes("--ytmd-adblocker")) {
   webFrame.executeJavaScript(`
   (function () {
@@ -130,6 +130,6 @@ if (process.argv.includes("--ytmd-adblocker")) {
   `);
 }
 
-//
+// [/CUSTOM]
 
 webFrame.executeJavaScript(scriptsRaw);

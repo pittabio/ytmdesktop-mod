@@ -30,10 +30,11 @@ import PlayerStateStore from "./services/playerstatestore";
 import ProtectedAPIManager from "./services/protectedapimanager";
 import { VideoType } from "~shared/playerstatestore/types";
 
-// CUSTOM
-import AdBlocker from "./integrations/adblocker"; // import AdBlocker
-import NonStop from "./integrations/non-stop"; // import Non-Stop
-import Downloader from "./integrations/downloader"; // import Downloader
+// [CUSTOM]
+import AdBlocker from "./integrations/adblocker"; // AdBlocker
+import NonStop from "./integrations/non-stop"; // Non-Stop
+import Downloader from "./integrations/downloader"; // Downloader
+// [/CUSTOM]
 
 declare const ALL_WINDOWS_VITE_DEV_SERVER_URL: string;
 
@@ -621,14 +622,14 @@ app.on("ready", async () => {
     mainView.webContents?.send("ytmView:loadError", ytmViewManager.loadError);
   });
 
-  /* CUSTOM INTEGRATIONS */
+  // [CUSTOM]
 
-  //AdBlocker
+  // AdBlocker: Prepare the session before creating the view
   if (configStore.get("integrations.adBlockerEnabled")) {
     await integrationManager.getIntegration(AdBlocker)?.prepareSession();
   }
 
-  /* */
+  // [/CUSTOM]
 
   // Initially create the YTM view and attach it
   ytmViewManager.createView();

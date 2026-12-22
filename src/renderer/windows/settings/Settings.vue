@@ -65,12 +65,13 @@ const discordPresenceEnabled = ref<boolean>(integrations.discordPresenceEnabled)
 const lastFMEnabled = ref<boolean>(integrations.lastFMEnabled);
 const enhancedMediaServiceEnabled = ref<boolean>(integrations.enhancedMediaServiceEnabled);
 
-// CUSTOM
-/* AdBlocker */ const adBlockerEnabled = ref<boolean>(integrations.adBlockerEnabled);
-/* Non-Stop */ const nonStopEnabled = ref<boolean>(integrations.nonStopEnabled);
+// [CUSTOM]
+
+/* AdBlocker  */ const adBlockerEnabled = ref<boolean>(integrations.adBlockerEnabled);
+/* Non-Stop   */ const nonStopEnabled = ref<boolean>(integrations.nonStopEnabled);
 /* Downloader */ const downloaderEnabled = ref<boolean>(integrations.downloaderEnabled);
 
-//
+// [/CUSTOM]
 
 const shortcutPlayPause = ref<string>(shortcuts.playPause);
 const shortcutNext = ref<string>(shortcuts.next);
@@ -116,12 +117,13 @@ store.onDidAnyChange(async newState => {
   scrobblePercent.value = newState.lastfm.scrobblePercent;
   enhancedMediaServiceEnabled.value = newState.integrations.enhancedMediaServiceEnabled;
 
-  // CUSTOM
-  /* AdBlocker */ adBlockerEnabled.value = newState.integrations.adBlockerEnabled;
-  /* Non-Stop */ nonStopEnabled.value = newState.integrations.nonStopEnabled;
+  // [CUSTOM]
+
+  /* AdBlocker  */ adBlockerEnabled.value = newState.integrations.adBlockerEnabled;
+  /* Non-Stop   */ nonStopEnabled.value = newState.integrations.nonStopEnabled;
   /* Downloader */ downloaderEnabled.value = newState.integrations.downloaderEnabled;
 
-  //
+  // [/CUSTOM]
 
   shortcutPlayPause.value = newState.shortcuts.playPause;
   shortcutNext.value = newState.shortcuts.next;
@@ -210,12 +212,13 @@ async function settingsChanged() {
   store.set("lastfm.scrobblePercent", scrobblePercent.value);
   store.set("integrations.enhancedMediaServiceEnabled", enhancedMediaServiceEnabled.value);
 
-  // CUSTOM
-  /* AdBlocker */ store.set("integrations.adBlockerEnabled", adBlockerEnabled.value);
-  /* Non-Stop */ store.set("integrations.nonStopEnabled", nonStopEnabled.value);
+  // [CUSTOM]
+
+  /* AdBlocker  */ store.set("integrations.adBlockerEnabled", adBlockerEnabled.value);
+  /* Non-Stop   */ store.set("integrations.nonStopEnabled", nonStopEnabled.value);
   /* Downloader */ store.set("integrations.downloaderEnabled", downloaderEnabled.value);
 
-  //
+  // [/CUSTOM]
 
   store.set("shortcuts.playPause", shortcutPlayPause.value);
   store.set("shortcuts.next", shortcutNext.value);
@@ -649,7 +652,7 @@ function stepLastFMAuth() {
             @change="settingChangedRequiresRestart"
           />
 
-          <!-- CUSTOM -->
+          <!-- [CUSTOM] -->
 
           <!-- Section header title for the custom mods -->
           <div class="mods-section-header">
@@ -686,7 +689,7 @@ function stepLastFMAuth() {
             @change="settingsChanged"
           />
 
-          <!-- -->
+          <!-- [/CUSTOM] -->
         </div>
 
         <div
