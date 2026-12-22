@@ -127,7 +127,7 @@ export default class LastFMClient {
       const strippedParams = Object.fromEntries(
         Object.entries(params).filter(([_, value]) => value != null && value != undefined),
       );
-      const body Record<string, string> = {
+      const body: Record<string, string> = {
         ...strippedParams,
         method,
         api_key: this.apiKey,
