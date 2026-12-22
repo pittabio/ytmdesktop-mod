@@ -34,16 +34,24 @@
         const item = e.composedPath().find(n => n.localName === ITEM_TAG);
         if (!item) return;
 
-        e.preventDefault();
-        e.stopImmediatePropagation();
+//        e.preventDefault();
+//        e.stopImmediatePropagation();
+//
+//        const videoId = videoIdFromData(item) ?? videoIdFromPopupLinks(item);
+//        closeMenu(item);
+//
+//        if (!videoId) {
+//            console.warn("[Downloader] No videoId found for this menu item (playlists/albums are not supported yet)");
+//            return;
+//        }
 
         const videoId = videoIdFromData(item) ?? videoIdFromPopupLinks(item);
-        closeMenu(item);
+        // Without a video id (albums, playlists) let YouTube Music handle the click
+        if (!videoId) return;
 
-        if (!videoId) {
-            console.warn("[Downloader] No videoId found for this menu item (playlists/albums are not supported yet)");
-            return;
-        }
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        closeMenu(item);
 
         window.postMessage({ op: "ytmd-download-request", videoId }, "/");
     }

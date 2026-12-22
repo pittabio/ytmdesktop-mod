@@ -129,6 +129,7 @@ export function runDownload(p: DownloadParams, onSpawn: (c: ChildProcess) => voi
         "--no-playlist",
         "--no-warnings",
         "--newline",
+        "--force-overwrites", // a new quality choice must replace the old file
         "--progress",
         "--color",
         "never",
@@ -137,7 +138,8 @@ export function runDownload(p: DownloadParams, onSpawn: (c: ChildProcess) => voi
         "-P",
         p.outDir,
         "-o",
-        "%(title).150s [%(id)s].%(ext)s",
+//      "%(title).150s [%(id)s].%(ext)s",
+        "%(title).150B [%(id)s].%(ext)s",
         "--embed-metadata",
         "--progress-template",
         "download:YTMD_PROG:%(progress.status)s|%(progress._percent_str)s|%(progress._speed_str)s|%(progress._eta_str)s|%(info.vcodec)s",

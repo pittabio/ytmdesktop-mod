@@ -32,6 +32,7 @@ All custom modifications are integrated into the v2.1.0 modular architecture and
   * Intercepts the native **Download** option in track menus (`⋮`) and opens a dedicated modal window instead of the YouTube Music Premium prompt.
   * Supports **MP3** (up to 320 kbps / Best VBR, with embedded ID3 metadata and album cover art) and **MP4** (selectable video resolution), powered by `yt-dlp` and `ffmpeg`.
   * Automatically uses `yt-dlp`, `ffmpeg`, and `deno` from system `PATH` if already installed, or downloads missing binaries automatically on Windows, macOS, and Linux (files saved in `Downloads/YTM Downloads`).
+    * On macOS, ffmpeg must be installed manually: brew install ffmpeg.
   * Can be enabled/disabled at runtime from **Settings → Integrations → MODS**.
   
 ## 📥 Download (BETA)
