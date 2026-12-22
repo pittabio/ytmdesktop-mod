@@ -1,3 +1,4 @@
+// Auto-confirms the "Continue watching?" prompt and resumes playback
 (function () {
     if (window.__YTMD_NONSTOP__) return;
 

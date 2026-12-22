@@ -626,7 +626,8 @@ app.on("ready", async () => {
 
   // AdBlocker: Prepare the session before creating the view
   if (configStore.get("integrations.adBlockerEnabled")) {
-    await integrationManager.getIntegration(AdBlocker)?.prepareSession();
+//  await integrationManager.getIntegration(AdBlocker)?.prepareSession();
+    await integrationManager.getIntegration(AdBlocker)?.prepareSession().catch(err => log.error("[AdBlocker] Startup failed", err));
   }
 
   // [/CUSTOM]

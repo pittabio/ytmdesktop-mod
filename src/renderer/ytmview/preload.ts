@@ -101,7 +101,8 @@ window.addEventListener("message", async event => {
 });
 
 // [CUSTOM: AdBlocker] Removes ads before the player can load them
-if (process.argv.includes("--ytmd-adblocker")) {
+// if (process.argv.includes("--ytmd-adblocker")) {
+if (ipcRenderer.sendSync("adblocker:isEnabled")) {
   webFrame.executeJavaScript(`
   (function () {
     const AD_KEYS = ["adPlacements", "playerAds", "adSlots"];
