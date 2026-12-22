@@ -33,6 +33,13 @@ export default class AdBlocker extends Integration {
                     write: (filePath, contents) => fs.writeFile(filePath, contents)
                 }
             ).then(blocker => {
+                // Scriptlets declare global helpers that overwrite each other, so give each one its own scope
+                const getCosmeticsFilters = blocker.getCosmeticsFilters.bind(blocker);
+                blocker.getCosmeticsFilters = options => {
+                    const result = getCosmeticsFilters(options);
+                    return { ...result, scripts: result.scripts.map(script => `(() => {\n${script}\n})();`) };
+                };
+
                 this.blocker = blocker;
                 return blocker;
             }).catch(err => {
