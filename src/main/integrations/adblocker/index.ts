@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { app, session } from "electron";
+import { app, ipcMain, session } from "electron";
 import log from "electron-log";
 import { ElectronBlocker, fullLists } from "@ghostery/adblocker-electron";
 import ConfigStore from "../../services/configstore";
