@@ -37,8 +37,9 @@ All custom modifications are integrated into the v2.1.0 modular architecture and
   
 ## 📥 Download (BETA)
 
-Pre-built **BETA** installers for **Windows** (`.exe`), **Linux** (`.deb`, `.rpm`), and **macOS** (Intel & Apple Silicon `.zip`) are available on the [**Releases page**](https://github.com/pittabio/ytmdesktop-mod/releases).
-> **Note:** `Windows ARM64` builds are not published.
+Pre-built **BETA** installers for **Windows** (`.exe`), **Linux** (`.deb`, `.rpm`), and **macOS** (Intel `.zip`) are available on the [**Releases page**](https://github.com/pittabio/ytmdesktop-mod/releases).
+
+> **Note:** `Windows ARM64` and `macOS ARM64` (Apple Silicon) builds are not published.
 
 ## 🛠️ Running from Source
 
