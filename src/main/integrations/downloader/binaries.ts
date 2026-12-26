@@ -18,11 +18,15 @@ const isWin = process.platform === "win32";
 const isMac = process.platform === "darwin";
 const exe = (name: string) => (isWin ? `${name}.exe` : name);
 
-const exists = (p: string) =>
-fs.access(p).then(
-    () => true,
-                  () => false
+const isValidFile = (p: string) =>
+fs.stat(p).then(
+    s => s.isFile() && s.size > 0,
+    () => false
 );
+
+const YTDLP_UPDATE_INTERVAL_MS = 3 * 24 * 60 * 60 * 1000; // 3 giorni
+const YTDLP_RETRY_INTERVAL_MS = 6 * 60 * 60 * 1000; // 6 ore dopo un errore
+const YTDLP_UPDATE_TIMEOUT_MS = 60_000;
 
 let cachedDir: string | null = null;
 
@@ -55,7 +59,7 @@ async function findInPath(name: string): Promise<string | null> {
     const dirs = (process.env.PATH ?? "").split(path.delimiter).filter(Boolean);
     if (isMac) dirs.push("/opt/homebrew/bin", "/usr/local/bin");
     for (const d of dirs) {
-        if (await exists(path.join(d, exe(name)))) return d;
+        if (await isValidFile(path.join(d, exe(name)))) return d;
     }
     return null;
 }
@@ -140,12 +144,62 @@ async function extractZip(zipPath: string, wanted: Record<string, string>): Prom
     }
 }
 
-function runCmd(cmd: string, args: string[]): Promise<void> {
+function runCmd(cmd: string, args: string[], signal?: AbortSignal): Promise<void> {
     return new Promise((resolve, reject) => {
-        const p = spawn(cmd, args, { windowsHide: true, stdio: "ignore" });
+        const p = spawn(cmd, args, { windowsHide: true, stdio: "ignore", signal });
         p.on("error", reject);
         p.on("close", code => (code === 0 ? resolve() : reject(new Error(`${cmd} exited with code ${code}`))));
     });
+}
+
+async function withTempDir<T>(parentDir: string, prefix: string, fn: (tmpDir: string) => Promise<T>): Promise<T> {
+    const tmpDir = path.join(parentDir, `.${prefix}-tmp`);
+    // Pulisce eventuali residui di una chiusura forzata precedente
+    await fs.rm(tmpDir, { recursive: true, force: true });
+    await fs.mkdir(tmpDir, { recursive: true });
+    try {
+        return await fn(tmpDir);
+    } finally {
+        await fs.rm(tmpDir, { recursive: true, force: true });
+    }
+}
+
+async function promoteBinary(stagedPath: string, targetPath: string): Promise<void> {
+    if (!(await isValidFile(stagedPath))) {
+        throw new Error(`Extracted file is missing or empty: ${path.basename(targetPath)}`);
+    }
+    if (!isWin) await fs.chmod(stagedPath, 0o755);
+    await fs.rename(stagedPath, targetPath);
+}
+
+async function maybeUpdateYtDlp(target: string, dir: string, ctx: BinaryProgressCtx): Promise<void> {
+    const stampPath = path.join(dir, ".yt-dlp-checked");
+    let lastChecked = 0;
+    try {
+        lastChecked = Number(await fs.readFile(stampPath, "utf8")) || 0;
+    } catch {
+        // Prima esecuzione con stamp: usa la data del file esistente
+        try {
+            lastChecked = (await fs.stat(target)).mtimeMs;
+        } catch {
+            lastChecked = 0;
+        }
+    }
+
+    if (Date.now() - lastChecked < YTDLP_UPDATE_INTERVAL_MS) return;
+
+    ctx.onStatus("Checking for yt-dlp updates…", null);
+    const signal = AbortSignal.any([ctx.signal, AbortSignal.timeout(YTDLP_UPDATE_TIMEOUT_MS)]);
+    try {
+        await runCmd(target, ["-U"], signal);
+        await fs.writeFile(stampPath, String(Date.now()), "utf8");
+        log.info("[Downloader] yt-dlp update check completed");
+    } catch (err) {
+        if (ctx.signal.aborted) throw err;
+        log.warn("[Downloader] yt-dlp update failed, keeping current binary:", err);
+        const retryAt = Date.now() - YTDLP_UPDATE_INTERVAL_MS + YTDLP_RETRY_INTERVAL_MS;
+        await fs.writeFile(stampPath, String(retryAt), "utf8").catch(() => undefined);
+    }
 }
 
 export async function ensureYtDlp(ctx: BinaryProgressCtx): Promise<string> {
@@ -154,13 +208,18 @@ export async function ensureYtDlp(ctx: BinaryProgressCtx): Promise<string> {
 
     const dir = await getBinDir();
     const target = path.join(dir, exe("yt-dlp"));
-    if (await exists(target)) return target;
+    if (await isValidFile(target)) {
+        await maybeUpdateYtDlp(target, dir, ctx);
+        return target;
+    }
 
     const asset = isWin ? "yt-dlp.exe" : isMac ? "yt-dlp_macos" : process.arch === "arm64" ? "yt-dlp_linux_aarch64" : "yt-dlp_linux";
-    const tmp = target + ".part";
-    await downloadToFile(`https://github.com/yt-dlp/yt-dlp/releases/latest/download/${asset}`, tmp, "yt-dlp", ctx);
-    if (!isWin) await fs.chmod(tmp, 0o755);
-    await fs.rename(tmp, target);
+    await withTempDir(dir, "yt-dlp", async tmpDir => {
+        const staged = path.join(tmpDir, exe("yt-dlp"));
+        await downloadToFile(`https://github.com/yt-dlp/yt-dlp/releases/latest/download/${asset}`, staged, "yt-dlp", ctx);
+        await promoteBinary(staged, target);
+    });
+    await fs.writeFile(path.join(dir, ".yt-dlp-checked"), String(Date.now()), "utf8").catch(() => undefined);
     return target;
 }
 
@@ -170,51 +229,59 @@ export async function ensureDeno(ctx: BinaryProgressCtx): Promise<string> {
 
     const dir = await getBinDir();
     const target = path.join(dir, exe("deno"));
-    if (await exists(target)) return target;
+    if (await isValidFile(target)) return target;
 
     const arch = process.arch === "arm64" ? "aarch64" : "x86_64";
     const triple = isWin ? "x86_64-pc-windows-msvc" : isMac ? `${arch}-apple-darwin` : `${arch}-unknown-linux-gnu`;
-    const zip = path.join(dir, "deno.zip.part");
-    await downloadToFile(`https://github.com/denoland/deno/releases/latest/download/deno-${triple}.zip`, zip, "Deno", ctx);
-    ctx.onStatus("Extracting Deno…", null);
-    await extractZip(zip, { [exe("deno")]: target });
-    await fs.rm(zip, { force: true });
-    if (!isWin) await fs.chmod(target, 0o755);
+    await withTempDir(dir, "deno", async tmpDir => {
+        const zip = path.join(tmpDir, "deno.zip");
+        const staged = path.join(tmpDir, exe("deno"));
+        await downloadToFile(`https://github.com/denoland/deno/releases/latest/download/deno-${triple}.zip`, zip, "Deno", ctx);
+        ctx.onStatus("Extracting Deno…", null);
+        await extractZip(zip, { [exe("deno")]: staged });
+        await promoteBinary(staged, target);
+    });
     return target;
 }
 
 export async function ensureFfmpeg(ctx: BinaryProgressCtx): Promise<string> {
     const dir = await getBinDir();
-    if ((await exists(path.join(dir, exe("ffmpeg")))) && (await exists(path.join(dir, exe("ffprobe"))))) {
+    if ((await isValidFile(path.join(dir, exe("ffmpeg")))) && (await isValidFile(path.join(dir, exe("ffprobe"))))) {
         return dir;
     }
 
     const onPath = await findInPath("ffmpeg");
-    if (onPath && (await exists(path.join(onPath, exe("ffprobe"))))) {
+    if (onPath && (await isValidFile(path.join(onPath, exe("ffprobe"))))) {
         return onPath;
     }
 
     if (isMac) throw new Error("ffmpeg not found. Install it with Homebrew: brew install ffmpeg");
 
     const base = "https://github.com/yt-dlp/FFmpeg-Builds/releases/latest/download/";
-    if (isWin) {
-        const zip = path.join(dir, "ffmpeg.zip.part");
-        await downloadToFile(base + "ffmpeg-master-latest-win64-gpl.zip", zip, "ffmpeg", ctx);
-        ctx.onStatus("Extracting ffmpeg…", null);
-        await extractZip(zip, {
-            "bin/ffmpeg.exe": path.join(dir, "ffmpeg.exe"),
-                         "bin/ffprobe.exe": path.join(dir, "ffprobe.exe")
-        });
-        await fs.rm(zip, { force: true });
-    } else {
-        const archive = path.join(dir, "ffmpeg.tar.xz.part");
-        const name = process.arch === "arm64" ? "linuxarm64" : "linux64";
-        await downloadToFile(`${base}ffmpeg-master-latest-${name}-gpl.tar.xz`, archive, "ffmpeg", ctx);
-        ctx.onStatus("Extracting ffmpeg…", null);
-        await runCmd("tar", ["-xJf", archive, "-C", dir, "--strip-components=2", "--wildcards", "*/bin/ffmpeg", "*/bin/ffprobe"]);
-        await fs.rm(archive, { force: true });
-        await fs.chmod(path.join(dir, "ffmpeg"), 0o755);
-        await fs.chmod(path.join(dir, "ffprobe"), 0o755);
-    }
+    await withTempDir(dir, "ffmpeg", async tmpDir => {
+        const stagedFfmpeg = path.join(tmpDir, exe("ffmpeg"));
+        const stagedFfprobe = path.join(tmpDir, exe("ffprobe"));
+        if (isWin) {
+            const zip = path.join(tmpDir, "ffmpeg.zip");
+            await downloadToFile(base + "ffmpeg-master-latest-win64-gpl.zip", zip, "ffmpeg", ctx);
+            ctx.onStatus("Extracting ffmpeg…", null);
+            await extractZip(zip, {
+                "bin/ffmpeg.exe": stagedFfmpeg,
+                "bin/ffprobe.exe": stagedFfprobe
+            });
+        } else {
+            const archive = path.join(tmpDir, "ffmpeg.tar.xz");
+            const name = process.arch === "arm64" ? "linuxarm64" : "linux64";
+            await downloadToFile(`${base}ffmpeg-master-latest-${name}-gpl.tar.xz`, archive, "ffmpeg", ctx);
+            ctx.onStatus("Extracting ffmpeg…", null);
+            await runCmd(
+                "tar",
+                ["-xJf", archive, "-C", tmpDir, "--strip-components=2", "--wildcards", "*/bin/ffmpeg", "*/bin/ffprobe"],
+                ctx.signal
+            );
+        }
+        await promoteBinary(stagedFfmpeg, path.join(dir, exe("ffmpeg")));
+        await promoteBinary(stagedFfprobe, path.join(dir, exe("ffprobe")));
+    });
     return dir;
 }
