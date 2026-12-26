@@ -1,7 +1,7 @@
 import { ChildProcess } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { app, BrowserWindow, shell } from "electron";
+import { app, BaseWindow, BrowserWindow, shell } from "electron";
 import log from "electron-log";
 import { BinaryProgressCtx, ensureDeno, ensureFfmpeg, ensureYtDlp } from "./binaries";
 import { DOWNLOAD_PAGE_HTML } from "./download-page";
@@ -34,7 +34,7 @@ async function findDownloadedFile(dir: string, videoId: string): Promise<string 
     }
 }
 
-export async function startDownloadFlow(parent: BrowserWindow | undefined, videoId: string): Promise<void> {
+export async function startDownloadFlow(parent: BaseWindow | undefined, videoId: string): Promise<void> {
     if (active || !/^[\w-]{11}$/.test(videoId)) return;
     active = true;
 

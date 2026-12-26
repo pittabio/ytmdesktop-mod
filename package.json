@@ -1,15 +1,22 @@
 {
   "name": "youtube-music-desktop-app-mod",
   "productName": "YouTube Music Desktop App Mod",
-  "version": "2.1.0-beta1",
+  "version": "2.1.0-beta2",
   "private": true,
   "description": "An unofficial cross platform desktop app for YouTube Music",
   "keywords": [],
   "license": "GPL-3.0-only",
   "author": {
-    "name": "NovusTheory",
-    "email": "novustheory@gmail.com"
+    "name": "pittabio",
+    "url": "https://github.com/pittabio/ytmdesktop-mod"
   },
+  "contributors": [
+    {
+      "name": "NovusTheory",
+      "email": "novustheory@gmail.com",
+      "url": "https://github.com/ytmdesktop/ytmdesktop"
+    }
+  ],
   "type": "commonjs",
   "main": ".vite/main/index.cjs",
   "scripts": {

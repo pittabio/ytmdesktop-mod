@@ -163,7 +163,7 @@ export default class YTMViewManager extends EventEmitterService<YTMViewManagerEv
           preload: path.join(__dirname, `../preload/windows/ytmview/preload.cjs`),
                                devTools: !app.isPackaged ? true : configStore.get("developer.enableDevTools"),
                                // [CUSTOM: AdBlocker] Pass the flag to the preload
-                               additionalArguments: configStore.get("integrations.adBlockerEnabled") ? ["--ytmd-adblocker"] : [],
+                               //additionalArguments: configStore.get("integrations.adBlockerEnabled") ? ["--ytmd-adblocker"] : [],
                                // [/CUSTOM]
                                autoplayPolicy:
                                configStore.get("playback.continueWhereYouLeftOff") && configStore.get("playback.continueWhereYouLeftOffPaused")

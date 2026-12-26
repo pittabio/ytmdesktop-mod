@@ -32,12 +32,14 @@ All custom modifications are integrated into the v2.1.0 modular architecture and
   * Intercepts the native **Download** option in track menus (`⋮`) and opens a dedicated modal window instead of the YouTube Music Premium prompt.
   * Supports **MP3** (up to 320 kbps / Best VBR, with embedded ID3 metadata and album cover art) and **MP4** (selectable video resolution), powered by `yt-dlp` and `ffmpeg`.
   * Automatically uses `yt-dlp`, `ffmpeg`, and `deno` from system `PATH` if already installed, or downloads missing binaries automatically on Windows, macOS, and Linux (files saved in `Downloads/YTM Downloads`).
+    * On macOS, ffmpeg must be installed manually: brew install ffmpeg.
   * Can be enabled/disabled at runtime from **Settings → Integrations → MODS**.
   
 ## 📥 Download (BETA)
 
-Pre-built **BETA** installers for **Windows** (`.exe`), **Linux** (`.deb`, `.rpm`), and **macOS** (Intel & Apple Silicon `.zip`) are available on the [**Releases page**](https://github.com/pittabio/ytmdesktop-mod/releases).
-> **Note:** `Windows ARM64` builds are not published.
+Pre-built **BETA** installers for **Windows** (`.exe`), **Linux** (`.deb`, `.rpm`), and **macOS** (Intel `.zip`) are available on the [**Releases page**](https://github.com/pittabio/ytmdesktop-mod/releases).
+
+> **Note:** `Windows ARM64` and `macOS ARM64` (Apple Silicon) builds are not published.
 
 ## 🛠️ Running from Source
 
@@ -67,7 +69,7 @@ You can either generate a standalone runnable folder or build platform installer
 pnpm package
 ```
 
-> The packaged application will be created inside the `out/` directory (e.g. `out/YouTube Music Desktop App-linux-x64/youtube-music-desktop-app`).
+> The packaged application will be created inside the `out/` directory (e.g. `out/YouTube Music Desktop App Mod-linux-x64/youtube-music-desktop-app-mod`).
 
 * Platform installers (.deb, .rpm, .exe, .zip):
 ```
@@ -108,4 +110,4 @@ This project is licensed under the GPL-3.0-only license — see [LICENSE](LICENS
 [download-url]: https://github.com/pittabio/ytmdesktop-mod/releases/
 
 [license-img]: https://img.shields.io/github/license/pittabio/ytmdesktop-mod.svg?style=for-the-badge&logo=librarything
-[license-url]: https://github.com/pittabio/ytmdesktop-mod/blob/development/LICENSE
+[license-url]: https://github.com/pittabio/ytmdesktop-mod/blob/main/LICENSE

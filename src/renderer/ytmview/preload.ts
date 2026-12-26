@@ -56,17 +56,17 @@ window.addEventListener("message", async event => {
             })
           );
         }
-      } else {
-        (
-          await webFrame.executeJavaScript(`
-          (function() {
-            const playerApi = window.__YTMD_HOOK__.ytmPlayerController.playerApi;
-            if (playerApi.getPlayerResponse()) window.ytmd.sendVideoData(playerApi.getPlayerResponse().videoDetails, playerApi.getPlaylistId());
-          })
-        `)
-        )();
+//      } else {
+//        (
+//          await webFrame.executeJavaScript(`
+//          (function() {
+//            const playerApi = window.__YTMD_HOOK__.ytmPlayerController.playerApi;
+//            if (playerApi.getPlayerResponse()) window.ytmd.sendVideoData(playerApi.getPlayerResponse().videoDetails, playerApi.getPlaylistId());
+//          })
+//        `)
+//        )();
       }
-    }
+     }
 
     const alwaysShowVolumeSlider = (await store.get("appearance")).alwaysShowVolumeSlider;
     if (alwaysShowVolumeSlider) {
@@ -101,7 +101,8 @@ window.addEventListener("message", async event => {
 });
 
 // [CUSTOM: AdBlocker] Removes ads before the player can load them
-if (process.argv.includes("--ytmd-adblocker")) {
+// if (process.argv.includes("--ytmd-adblocker")) {
+if (ipcRenderer.sendSync("adblocker:isEnabled")) {
   webFrame.executeJavaScript(`
   (function () {
     const AD_KEYS = ["adPlacements", "playerAds", "adSlots"];

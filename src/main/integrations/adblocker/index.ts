@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { app, session } from "electron";
+import { app, ipcMain, session } from "electron";
 import log from "electron-log";
 import { ElectronBlocker, fullLists } from "@ghostery/adblocker-electron";
 import ConfigStore from "../../services/configstore";
@@ -33,8 +33,18 @@ export default class AdBlocker extends Integration {
                     write: (filePath, contents) => fs.writeFile(filePath, contents)
                 }
             ).then(blocker => {
+                // Scriptlets declare global helpers that overwrite each other, so give each one its own scope
+                const getCosmeticsFilters = blocker.getCosmeticsFilters.bind(blocker);
+                blocker.getCosmeticsFilters = options => {
+                    const result = getCosmeticsFilters(options);
+                    return { ...result, scripts: result.scripts.map(script => `(() => {\n${script}\n})();`) };
+                };
+
                 this.blocker = blocker;
                 return blocker;
+            }).catch(err => {
+                this.blockerPromise = null; // allow a retry
+                throw err;
             });
         }
         return this.blockerPromise;
@@ -52,7 +62,12 @@ export default class AdBlocker extends Integration {
     }
 
     public override onSetup(): void {
-        // If active, it begins reading/downloading the lists immediately, even before app.ready
+        // The preload asks on every page load, so runtime toggles apply after a reload
+        ipcMain.on("adblocker:isEnabled", event => {
+            event.returnValue = this.getService(ConfigStore).get("integrations.adBlockerEnabled");
+        });
+
+        // If enabled, start loading the lists right away, even before app.ready
         if (this.getService(ConfigStore).get("integrations.adBlockerEnabled")) {
             void this.getBlocker().catch(err => {
                 log.error("[AdBlocker] Failed to preload blocker", err);
@@ -63,9 +78,15 @@ export default class AdBlocker extends Integration {
     public override async onEnabled(): Promise<void> {
         if (this.active) return;
 
-        await this.prepareSession();
+//      await this.prepareSession();
+        try {
+            await this.prepareSession();
+        } catch (err) {
+            log.error("[AdBlocker] Failed to enable", err);
+            return;
+        }
 
-        // If the user disabled the option while they were still downloading the lists
+        // The option may have been disabled while the lists were downloading
         if (!this.isEnabled) {
             this.onDisabled();
             return;
