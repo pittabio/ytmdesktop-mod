@@ -110,4 +110,4 @@ This project is licensed under the GPL-3.0-only license — see [LICENSE](LICENS
 [download-url]: https://github.com/pittabio/ytmdesktop-mod/releases/
 
 [license-img]: https://img.shields.io/github/license/pittabio/ytmdesktop-mod.svg?style=for-the-badge&logo=librarything
-[license-url]: https://github.com/pittabio/ytmdesktop-mod/blob/development/LICENSE
+[license-url]: https://github.com/pittabio/ytmdesktop-mod/blob/main/LICENSE
