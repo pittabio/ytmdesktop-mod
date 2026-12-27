@@ -106,15 +106,6 @@ export default class LastFM extends Integration {
       }
     }
 
-//    if (decryptedValues.token) {
-//      try {
-//        decryptedValues.token = (await safeStorage.decryptStringAsync(Buffer.from(decryptedValues.token, "hex"))).result;
-//      } catch (e) {
-//        decryptedValues.token = null;
-//        log.error(e);
-//     }
-//    }
-
     return decryptedValues;
   }
 
