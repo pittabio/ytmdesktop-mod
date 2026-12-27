@@ -14,6 +14,7 @@ const MP3_QUALITIES = ["0", "320K", "192K", "128K"];
 type Choice = { kind: "mp4"; height: number } | { kind: "mp3"; audioQuality: string };
 
 let active = false;
+let activeWin: BrowserWindow | null = null;
 let quitting = false;
 
 app.on("before-quit", () => {
@@ -35,7 +36,15 @@ async function findDownloadedFile(dir: string, videoId: string): Promise<string 
 }
 
 export async function startDownloadFlow(parent: BaseWindow | undefined, videoId: string): Promise<void> {
-    if (active || !/^[\w-]{11}$/.test(videoId)) return;
+    if (active) {
+        if (activeWin && !activeWin.isDestroyed()) {
+            if (activeWin.isMinimized()) activeWin.restore();
+            activeWin.show();
+            activeWin.focus();
+        }
+        return;
+    }
+    if (!/^[\w-]{11}$/.test(videoId)) return;
     active = true;
 
     const url = `https://www.youtube.com/watch?v=${videoId}`;
@@ -55,17 +64,18 @@ export async function startDownloadFlow(parent: BaseWindow | undefined, videoId:
         width: 460,
         height: 430,
         parent,
-        modal: Boolean(parent) && process.platform !== "darwin",
-                                  resizable: false,
-                                  minimizable: false,
-                                  maximizable: false,
-                                  frame: false,
-                                  show: false,
-                                  backgroundColor: "#121212",
-                                  titleBarStyle: "hidden",
-                                  titleBarOverlay: { color: "#121212", symbolColor: "#BBBBBB", height: 36 },
-                                  webPreferences: { sandbox: true, contextIsolation: true, devTools: false }
+        modal: false,
+        resizable: false,
+        minimizable: true,
+        maximizable: false,
+        frame: false,
+        show: false,
+        backgroundColor: "#121212",
+        titleBarStyle: "hidden",
+        titleBarOverlay: { color: "#121212", symbolColor: "#BBBBBB", height: 36 },
+        webPreferences: { sandbox: true, contextIsolation: true, devTools: false }
     });
+    activeWin = win;
 
     const alive = () => !cancelled && !win.isDestroyed();
 
@@ -176,6 +186,7 @@ export async function startDownloadFlow(parent: BaseWindow | undefined, videoId:
     });
 
     win.on("closed", () => {
+        activeWin = null;
         ac.abort();
         pendingChoice?.(null);
         void killAndClean().finally(() => {
@@ -189,6 +200,7 @@ export async function startDownloadFlow(parent: BaseWindow | undefined, videoId:
         log.error("[Downloader] Failed to load download window", err);
         busy = false;
         active = false;
+        activeWin = null;
         win.destroy();
         return;
     }
