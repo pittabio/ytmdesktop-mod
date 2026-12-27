@@ -6,6 +6,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 import zlib from "node:zlib";
 import log from "electron-log";
+import crypto from "node:crypto"; // SHA256
 
 const inflateRaw = promisify(zlib.inflateRaw);
 
@@ -64,28 +65,26 @@ async function findInPath(name: string): Promise<string | null> {
     return null;
 }
 
-async function downloadToFile(url: string, dest: string, label: string, ctx: BinaryProgressCtx): Promise<void> {
+async function downloadToFile(url: string, dest: string, label: string, ctx: BinaryProgressCtx): Promise<string> {
     const res = await net.fetch(url, { signal: ctx.signal });
     if (!res.ok || !res.body) throw new Error(`${label}: download failed (HTTP ${res.status})`);
-
     const total = Number(res.headers.get("content-length")) || 0;
     const out = createWriteStream(dest);
+    const hash = crypto.createHash("sha256");
     const finished = new Promise<void>((resolve, reject) => {
         out.on("finish", resolve);
         out.on("error", reject);
     });
-
     let received = 0;
     let lastEmit = 0;
     const reader = res.body.getReader();
-
     try {
         for (;;) {
             const { done, value } = await reader.read();
             if (done) break;
             received += value.length;
+            hash.update(value);
             if (!out.write(value)) await new Promise<void>(r => out.once("drain", r));
-
             const now = Date.now();
             if (now - lastEmit > 100) {
                 lastEmit = now;
@@ -97,9 +96,40 @@ async function downloadToFile(url: string, dest: string, label: string, ctx: Bin
         await fs.rm(dest, { force: true });
         throw err;
     }
-
     out.end();
     await finished;
+    return hash.digest("hex");
+}
+
+async function fetchExpectedSha256(checksumUrl: string, assetName: string, label: string, ctx: BinaryProgressCtx): Promise<string> {
+    ctx.onStatus(`Verifying ${label} checksum…`, null);
+    const res = await net.fetch(checksumUrl, { signal: ctx.signal });
+    if (!res.ok) throw new Error(`${label}: checksum download failed (HTTP ${res.status})`);
+    const text = await res.text();
+    for (const rawLine of text.split(/\r?\n/)) {
+        const match = rawLine.trim().match(/^([a-f0-9]{64})\s+\*?(.+)$/i);
+        if (match && match[2].trim() === assetName) {
+            return match[1].toLowerCase();
+        }
+    }
+    throw new Error(`${label}: SHA-256 entry not found for "${assetName}"`);
+}
+
+async function downloadVerified(
+    baseUrl: string,
+    checksumFile: string,
+    assetName: string,
+    dest: string,
+    label: string,
+    ctx: BinaryProgressCtx
+): Promise<void> {
+    const expected = await fetchExpectedSha256(baseUrl + checksumFile, assetName, label, ctx);
+    const actual = await downloadToFile(baseUrl + assetName, dest, label, ctx);
+    if (actual !== expected) {
+        await fs.rm(dest, { force: true });
+        throw new Error(`${label}: SHA-256 verification failed (expected ${expected.slice(0, 12)}…, got ${actual.slice(0, 12)}…)`);
+    }
+    log.info(`[Downloader] Verified SHA-256 for ${label} (${assetName})`);
 }
 
 async function extractZip(zipPath: string, wanted: Record<string, string>): Promise<void> {
@@ -213,10 +243,11 @@ export async function ensureYtDlp(ctx: BinaryProgressCtx): Promise<string> {
         return target;
     }
 
+    const base = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/";
     const asset = isWin ? "yt-dlp.exe" : isMac ? "yt-dlp_macos" : process.arch === "arm64" ? "yt-dlp_linux_aarch64" : "yt-dlp_linux";
     await withTempDir(dir, "yt-dlp", async tmpDir => {
         const staged = path.join(tmpDir, exe("yt-dlp"));
-        await downloadToFile(`https://github.com/yt-dlp/yt-dlp/releases/latest/download/${asset}`, staged, "yt-dlp", ctx);
+        await downloadVerified(base, "SHA2-256SUMS", asset, staged, "yt-dlp", ctx);
         await promoteBinary(staged, target);
     });
     await fs.writeFile(path.join(dir, ".yt-dlp-checked"), String(Date.now()), "utf8").catch(() => undefined);
@@ -231,12 +262,14 @@ export async function ensureDeno(ctx: BinaryProgressCtx): Promise<string> {
     const target = path.join(dir, exe("deno"));
     if (await isValidFile(target)) return target;
 
+    const base = "https://github.com/denoland/deno/releases/latest/download/";
     const arch = process.arch === "arm64" ? "aarch64" : "x86_64";
     const triple = isWin ? "x86_64-pc-windows-msvc" : isMac ? `${arch}-apple-darwin` : `${arch}-unknown-linux-gnu`;
+    const asset = `deno-${triple}.zip`;
     await withTempDir(dir, "deno", async tmpDir => {
         const zip = path.join(tmpDir, "deno.zip");
         const staged = path.join(tmpDir, exe("deno"));
-        await downloadToFile(`https://github.com/denoland/deno/releases/latest/download/deno-${triple}.zip`, zip, "Deno", ctx);
+        await downloadVerified(base, `${asset}.sha256sum`, asset, zip, "Deno", ctx);
         ctx.onStatus("Extracting Deno…", null);
         await extractZip(zip, { [exe("deno")]: staged });
         await promoteBinary(staged, target);
@@ -263,7 +296,7 @@ export async function ensureFfmpeg(ctx: BinaryProgressCtx): Promise<string> {
         const stagedFfprobe = path.join(tmpDir, exe("ffprobe"));
         if (isWin) {
             const zip = path.join(tmpDir, "ffmpeg.zip");
-            await downloadToFile(base + "ffmpeg-master-latest-win64-gpl.zip", zip, "ffmpeg", ctx);
+            await downloadVerified(base, "checksums.sha256", "ffmpeg-master-latest-win64-gpl.zip", zip, "ffmpeg", ctx);
             ctx.onStatus("Extracting ffmpeg…", null);
             await extractZip(zip, {
                 "bin/ffmpeg.exe": stagedFfmpeg,
@@ -272,7 +305,7 @@ export async function ensureFfmpeg(ctx: BinaryProgressCtx): Promise<string> {
         } else {
             const archive = path.join(tmpDir, "ffmpeg.tar.xz");
             const name = process.arch === "arm64" ? "linuxarm64" : "linux64";
-            await downloadToFile(`${base}ffmpeg-master-latest-${name}-gpl.tar.xz`, archive, "ffmpeg", ctx);
+            await downloadVerified(base, "checksums.sha256", `ffmpeg-master-latest-${name}-gpl.tar.xz`, archive, "ffmpeg", ctx);
             ctx.onStatus("Extracting ffmpeg…", null);
             await runCmd(
                 "tar",
