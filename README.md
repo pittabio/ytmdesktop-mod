@@ -29,11 +29,20 @@ All custom modifications are integrated into the v2.1.0 modular architecture and
   * Implemented directly as a native v2.1.0 `Integration` (instead of relying on legacy unmaintained browser extensions).
   
 * **MP3 / MP4 Downloader**
-  * Intercepts the native **Download** option in track menus (`⋮`) and opens a dedicated modal window instead of the YouTube Music Premium prompt.
+  * Adds a **quick download button** directly in the bottom player bar for the currently playing track, and intercepts the native **Download** option in track menus (`⋮`), opening a dedicated window instead of the YouTube Music Premium prompt.
+  * Supports **track replacement & download queue**: triggering another track while the window is idle replaces the current selection; triggering additional tracks during an active download queues them automatically in **Up next** for sequential downloading.
   * Supports **MP3** (up to 320 kbps / Best VBR, with embedded ID3 metadata and album cover art) and **MP4** (selectable video resolution), powered by `yt-dlp` and `ffmpeg`.
-  * Automatically uses `yt-dlp`, `ffmpeg`, and `deno` from system `PATH` if already installed, or downloads missing binaries automatically on Windows, macOS, and Linux (files saved in `Downloads/YTM Downloads`).
-    * On macOS, ffmpeg must be installed manually: brew install ffmpeg.
+  * Automatically uses `yt-dlp`, `ffmpeg`, and `deno` from system `PATH` if already installed, or downloads missing binaries automatically on Windows, macOS, and Linux (files saved in `Downloads/YTM Downloads` by default, or any custom folder chosen directly in the downloader window).
+    * On macOS, ffmpeg must be installed manually: `brew install ffmpeg`.
   * Can be enabled/disabled at runtime from **Settings → Integrations → MODS**.
+
+  <p>
+    <img src=".github/images/downloader-player-bar.png" alt="Quick Download Button in Player Bar" width="480" />
+  </p>
+  <p>
+    <img src=".github/images/downloader-options.png" alt="Downloader Options and Custom Folder" width="360" />
+    <img src=".github/images/downloader-queue.png" alt="Downloader Queue" width="360" />
+  </p>
   
 ## 📥 Download (BETA)
 
