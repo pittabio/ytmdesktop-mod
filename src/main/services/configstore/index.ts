@@ -59,7 +59,7 @@ export default class ConfigStore extends Service {
           // CUSTOM
           /* AdBlocker */ adBlockerEnabled: true,
           /* Non-Stop */ nonStopEnabled: true,
-          /* Downloader */ downloaderEnabled: true
+          /* Downloader */ downloaderEnabled: true, downloaderOutputDir: null
         },
         shortcuts: {
           playPause: "",
@@ -162,6 +162,8 @@ export default class ConfigStore extends Service {
     for (const key of ["integrations.adBlockerEnabled", "integrations.nonStopEnabled", "integrations.downloaderEnabled"] as const) {
       if (!this.conf.has(key)) this.conf.set(key, true);
     }
+
+    if (!this.conf.has("integrations.downloaderOutputDir")) this.conf.set("integrations.downloaderOutputDir", null);
     // [/CUSTOM]
 
     if (this.conf.get("general.disableHardwareAcceleration")) {
