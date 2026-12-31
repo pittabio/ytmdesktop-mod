@@ -1,4 +1,4 @@
-# YouTube Music Desktop App - Modded [BETA]
+# YouTube Music Desktop App - Modded
 ### Now with some mods 😏
 
 > **Fork Notice:** This project is a modified fork of the official [**ytmdesktop/ytmdesktop**](https://github.com/ytmdesktop/ytmdesktop) (v2.1.0), maintained independently at [**pittabio/ytmdesktop-mod**](https://github.com/pittabio/ytmdesktop-mod).
@@ -44,7 +44,7 @@ All custom modifications are integrated into the v2.1.0 modular architecture and
     <img src=".github/images/downloader-queue.png" alt="Downloader Queue" width="360" />
   </p>
   
-## 📥 Download (BETA)
+## 📥 Download
 
 Pre-built **BETA** installers for **Windows** (`.exe`), **Linux** (`.deb`, `.rpm`), and **macOS** (Intel `.zip`) are available on the [**Releases page**](https://github.com/pittabio/ytmdesktop-mod/releases).
 
