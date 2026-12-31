@@ -81,7 +81,11 @@ window.addEventListener("message", async event => {
 
   // [CUSTOM: Downloader]
   if (event.data?.op === "ytmd-download-request" && typeof event.data.videoId === "string") {
-    ipcRenderer.send("downloader:request", event.data.videoId);
+    ipcRenderer.send(
+      "downloader:request",
+      event.data.videoId,
+      typeof event.data.title === "string" ? event.data.title : undefined
+    );
   }
 
   // [/CUSTOM]

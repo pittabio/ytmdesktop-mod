@@ -23,7 +23,7 @@ type Phase = "loading" | "options" | "downloading" | "result";
 type PendingAction = { type: "choice"; choice: Choice } | { type: "replace" } | { type: "close" };
 
 let activeWin: BrowserWindow | null = null;
-let activeTrigger: ((videoId: string) => void) | null = null;
+let activeTrigger: ((videoId: string, title?: string) => void) | null = null;
 let closingPromise: Promise<void> | null = null;
 let quitting = false;
 
@@ -45,14 +45,14 @@ async function findDownloadedFile(dir: string, videoId: string): Promise<string 
     }
 }
 
-export async function startDownloadFlow(parent: BaseWindow | undefined, videoId: string, configStore: ConfigStore): Promise<void> {
+export async function startDownloadFlow(parent: BaseWindow | undefined, videoId: string, configStore: ConfigStore, initialTitle?: string): Promise<void> {
     if (!/^[\w-]{11}$/.test(videoId)) return;
 
     if (activeTrigger && activeWin && !activeWin.isDestroyed()) {
         if (activeWin.isMinimized()) activeWin.restore();
         activeWin.show();
         activeWin.focus();
-        activeTrigger(videoId);
+        activeTrigger(videoId, initialTitle);
         return;
     }
 
@@ -62,13 +62,15 @@ export async function startDownloadFlow(parent: BaseWindow | undefined, videoId:
             if (activeWin.isMinimized()) activeWin.restore();
             activeWin.show();
             activeWin.focus();
-            activeTrigger(videoId);
+            activeTrigger(videoId, initialTitle);
             return;
         }
     }
 
     let currentVideoId = videoId;
+    let currentTitle = initialTitle;
     let nextVideoId: string | null = null;
+    let nextTitle: string | undefined = undefined;
     let replacing = false;
     let phase: Phase = "loading";
     let busy = true;
@@ -182,16 +184,17 @@ export async function startDownloadFlow(parent: BaseWindow | undefined, videoId:
         if (error) log.warn("[Downloader] shell.openPath failed:", error);
     };
 
-    activeTrigger = (newId: string) => {
+    activeTrigger = (newId: string, newTitle?: string) => {
         if (cancelled || win.isDestroyed()) return;
         if (phase === "downloading" || queue.length > 0) {
             if (newId === currentVideoId || queue.some(q => q.videoId === newId)) return;
-            queue.push({ videoId: newId });
+            queue.push({ videoId: newId, title: newTitle });
             void sendQueue();
             return;
         }
         if ((phase === "loading" || phase === "options") && newId === currentVideoId && !replacing) return;
         nextVideoId = newId;
+        nextTitle = newTitle;
         replacing = true;
         if (phase === "loading") {
             killTree(current);
@@ -336,7 +339,9 @@ export async function startDownloadFlow(parent: BaseWindow | undefined, videoId:
         while (alive()) {
             if (replacing && nextVideoId) {
                 currentVideoId = nextVideoId;
+                currentTitle = nextTitle;
                 nextVideoId = null;
+                nextTitle = undefined;
                 replacing = false;
                 autoStart = false;
                 batchTotal = 0;
@@ -353,7 +358,7 @@ export async function startDownloadFlow(parent: BaseWindow | undefined, videoId:
 
             if (autoStart) {
                 phase = "downloading";
-                await send({ view: "progress", title: currentVideoId, stage: "processing", percent: null, speed: "", eta: "", queue });
+                await send({ view: "progress", title: currentTitle || currentVideoId, stage: "processing", percent: null, speed: "", eta: "", queue });
             } else {
                 phase = "loading";
                 await send({ view: "loading", text: "Fetching media info…", percent: null });
@@ -361,6 +366,7 @@ export async function startDownloadFlow(parent: BaseWindow | undefined, videoId:
 
             try {
                 info = await fetchInfo(bin, url, deno, c => (current = c));
+                currentTitle = info.title;
             } catch (err) {
                 if (!alive()) return;
                 if (replacing) continue;
@@ -370,6 +376,7 @@ export async function startDownloadFlow(parent: BaseWindow | undefined, videoId:
                     const next = queue.shift();
                     if (next) {
                         currentVideoId = next.videoId;
+                        currentTitle = next.title;
                         continue;
                     }
                     autoStart = false;
@@ -473,6 +480,7 @@ export async function startDownloadFlow(parent: BaseWindow | undefined, videoId:
                 batchTotal++;
                 autoStart = true;
                 currentVideoId = next.videoId;
+                currentTitle = next.title;
                 continue;
             }
 

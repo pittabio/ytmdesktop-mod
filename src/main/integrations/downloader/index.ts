@@ -22,7 +22,7 @@ export default class Downloader extends Integration {
         this.injected = true;
     };
 
-    private handleDownloadRequest = (event: IpcMainEvent, videoId: unknown) => {
+    private handleDownloadRequest = (event: IpcMainEvent, videoId: unknown, title?: unknown) => {
         if (!this.isEnabled) return;
 
         const ytmViewManager = this.getService(YTMViewManager);
@@ -31,7 +31,8 @@ export default class Downloader extends Integration {
 
         const windowManager = this.getService(AppWindowManager);
         const parent = windowManager.hasWindow("Main") ? windowManager.getWindow("Main")._getElectronWindow() : undefined;
-        void startDownloadFlow(parent, videoId, this.getService(ConfigStore));
+        const cleanTitle = typeof title === "string" ? title.trim().slice(0, 200) || undefined : undefined;
+        void startDownloadFlow(parent, videoId, this.getService(ConfigStore), cleanTitle);
     };
 
     public override onSetup(): void {

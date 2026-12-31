@@ -75,7 +75,7 @@ select{width:100%;padding:9px 10px;background:var(--panel);color:var(--text);bor
 <div class="dir-path" id="dirPath"></div>
 <button class="btn sm" id="dirChange">Change…</button>
 <button class="btn sm" id="dirReset" hidden>Reset</button>
-+</div>
+</div>
 <div class="spacer"></div>
 <div class="actions">
 <button class="btn" id="cancelOpt">Cancel</button>
