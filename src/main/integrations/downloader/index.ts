@@ -14,11 +14,6 @@ export default class Downloader extends Integration {
     private injected = false;
     private ipcRegistered = false;
 
-//    private ytmViewRecreatedListener = () => {
-//        this.injected = false;
-//        void this.onEnabled();
-//    };
-
     // A reload or a recreated view drops the injected script, so inject it again
     private pageReadyListener = () => {
         if (!this.isEnabled) return;
@@ -48,7 +43,6 @@ export default class Downloader extends Integration {
     public override async onEnabled(): Promise<void> {
         const ytmViewManager = this.getService(YTMViewManager);
 
-//      ytmViewManager.on("view-recreated", this.ytmViewRecreatedListener);
         ipcMain.off("ytmView:ready", this.pageReadyListener); // avoid duplicate listeners
         ipcMain.on("ytmView:ready", this.pageReadyListener);
 
@@ -64,11 +58,11 @@ export default class Downloader extends Integration {
     public override async onDisabled(): Promise<void> {
         const ytmViewManager = this.getService(YTMViewManager);
 
-//      ytmViewManager.off("view-recreated", this.ytmViewRecreatedListener);
         ipcMain.off("ytmView:ready", this.pageReadyListener);
 
         if (this.injected) {
             await ytmViewManager.ready();
+            if (this.isEnabled || !this.injected) return;
             this.executeYTMScript(disableScript);
             this.injected = false;
             log.info("[Downloader] Disabled");
