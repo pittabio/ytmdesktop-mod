@@ -20,13 +20,30 @@
             return typeof t === "string" && t.trim() ? t.trim() : null;
         }
 
+        const ROW_SELECTOR = "ytmusic-player-queue-item, ytmusic-responsive-list-item-renderer, ytmusic-two-row-item-renderer, ytmusic-playlist-panel-video-renderer, ytmusic-grid-video-renderer, ytmusic-player-bar";
+
         function titleFromMenuRow(target) {
             if (!(target instanceof Element)) return null;
-            const row = target.closest(
-                "ytmusic-responsive-list-item-renderer, ytmusic-two-row-item-renderer, ytmusic-playlist-panel-video-renderer, ytmusic-player-bar"
-            );
-            const t = row?.querySelector(".title, yt-formatted-string.title")?.textContent?.trim();
-            return t || null;
+            const row = target.closest(ROW_SELECTOR);
+            if (!row) return null;
+
+            const dataTitle =
+            row.data?.title?.runs?.[0]?.text ||
+            row.data?.flexColumns?.[0]?.musicResponsiveListItemFlexColumnRenderer?.text?.runs?.[0]?.text;
+            if (typeof dataTitle === "string" && dataTitle.trim()) return dataTitle.trim();
+
+            for (const el of row.querySelectorAll("#video-title, .song-title, .title-column .title, .title-group .title, yt-formatted-string.title, .title, a[href*='watch?v=']")) {
+                const t = el.textContent?.trim();
+                if (t) return t;
+            }
+            return null;
+        }
+
+        function onPointerDown(e) {
+            const row = e.composedPath().find(n => n instanceof Element && n.matches?.(ROW_SELECTOR));
+            if (row) {
+                lastMenuTitle = titleFromMenuRow(row);
+            }
         }
 
     function getCurrentVideoId() {
@@ -152,11 +169,13 @@
     }
 
     function onClick(e) {
-        if (e.target instanceof Element && e.target.closest("ytmusic-menu-renderer")) {
-            lastMenuTitle = titleFromMenuRow(e.target);
+        const path = e.composedPath();
+        const menuBtn = path.find(n => n instanceof Element && n.localName === "ytmusic-menu-renderer");
+        if (menuBtn) {
+            lastMenuTitle = titleFromMenuRow(menuBtn);
         }
 
-        const item = e.composedPath().find(n => n.localName === ITEM_TAG);
+        const item = path.find(n => n.localName === ITEM_TAG);
         if (!item) return;
 
         const videoId = videoIdFromData(item) ?? videoIdFromPopupLinks(item);
@@ -165,25 +184,26 @@
 
         e.preventDefault();
         e.stopImmediatePropagation();
-
-        const title = lastMenuTitle || item.closest("ytmusic-menu-popup-renderer")?.querySelector('a[href*="watch?v="]')?.textContent?.trim() || null;
+        const title = lastMenuTitle;
         lastMenuTitle = null;
-
         closeMenu(item);
 
         window.postMessage({ op: "ytmd-download-request", videoId, title }, "/");
     }
 
+    window.addEventListener("pointerdown", onPointerDown, true);
     window.addEventListener("click", onClick, true);
     mountPlayerButton();
 
     const observer = new MutationObserver(() => {
         if (!document.getElementById(BTN_ID)) mountPlayerButton();
     });
+
     observer.observe(document.documentElement, { childList: true, subtree: true });
 
     window.__YTMD_DOWNLOADER__ = {
         cleanup() {
+            window.removeEventListener("pointerdown", onPointerDown, true);
             window.removeEventListener("click", onClick, true);
             observer.disconnect();
             document.getElementById(BTN_ID)?.remove();
