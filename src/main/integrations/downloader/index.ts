@@ -5,6 +5,7 @@ import disableScript from "./script/disable.script?raw";
 import Integration from "../integration";
 import AppWindowManager from "../../services/windowmanager";
 import YTMViewManager from "../../services/ytmviewmanager";
+import ConfigStore from "../../services/configstore";
 import { startDownloadFlow } from "./download-window";
 
 export default class Downloader extends Integration {
@@ -30,7 +31,7 @@ export default class Downloader extends Integration {
 
         const windowManager = this.getService(AppWindowManager);
         const parent = windowManager.hasWindow("Main") ? windowManager.getWindow("Main")._getElectronWindow() : undefined;
-        void startDownloadFlow(parent, videoId);
+        void startDownloadFlow(parent, videoId, this.getService(ConfigStore));
     };
 
     public override onSetup(): void {

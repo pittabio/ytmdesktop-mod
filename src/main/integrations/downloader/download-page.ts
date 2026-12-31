@@ -38,6 +38,15 @@ select{width:100%;padding:9px 10px;background:var(--panel);color:var(--text);bor
 @keyframes slide{0%{left:-35%}100%{left:100%}}
 .big{font-size:40px;line-height:1}
 .ok{color:var(--ok)} .err{color:var(--accent)}
+.dir-row{display:flex;align-items:center;gap:6px}
+.dir-path{flex:1;min-width:0;padding:8px 10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn.sm{padding:7px 10px;font-size:12px}
+.queue-box{width:100%;margin-top:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:8px 10px;text-align:left;max-height:105px;overflow-y:auto}
+.queue-hdr{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.queue-item{display:flex;align-items:center;gap:6px;font-size:12px;padding:3px 0}
+.queue-item span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.queue-rm{background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;padding:0 4px}
+.queue-rm:hover{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -61,6 +70,12 @@ select{width:100%;padding:9px 10px;background:var(--panel);color:var(--text);bor
 <div class="label">Quality</div>
 <select id="quality"></select>
 <div class="hint" id="hint">Includes embedded metadata and album cover art.</div>
+<div class="label">Save to</div>
+<div class="dir-row">
+<div class="dir-path" id="dirPath"></div>
+<button class="btn sm" id="dirChange">Change…</button>
+<button class="btn sm" id="dirReset" hidden>Reset</button>
++</div>
 <div class="spacer"></div>
 <div class="actions">
 <button class="btn" id="cancelOpt">Cancel</button>
@@ -69,9 +84,11 @@ select{width:100%;padding:9px 10px;background:var(--panel);color:var(--text);bor
 </div>
 <div class="view" id="v-progress" hidden>
 <div class="center">
+<div class="title" id="pTitle" style="margin-bottom:0"></div>
 <div id="pStage">Downloading…</div>
 <div class="bar" id="pBarWrap"><div class="fill" id="pBar"></div></div>
 <div class="muted" id="pMeta"></div>
+<div class="queue-box" id="qBox" hidden><div class="queue-hdr" id="qHdr"></div><div id="qList"></div></div>
 </div>
 <div class="actions"><button class="btn" id="cancelProg">Cancel</button></div>
 </div>
@@ -100,7 +117,7 @@ function fillQuality() {
     sel.textContent = "";
     var opts = kind === "mp4"
     ? heights.map(function (h) { return [String(h), h + "p"]; })
-    : [["0", "Best available (VBR)"], ["320K", "320 kbps"], ["192K", "192 kbps"], ["128K", "128 kbps"]];
+    : [["0", "Best available (VBR ~245 kbps)"], ["320K", "320 kbps (CBR)"], ["192K", "192 kbps"], ["128K", "128 kbps"]];
     opts.forEach(function (o) {
         var el = document.createElement("option");
         el.value = o[0]; el.textContent = o[1]; sel.appendChild(el);
@@ -108,6 +125,32 @@ function fillQuality() {
     $("hint").hidden = kind !== "mp3";
 }
 var STAGES = { video: "Downloading video", audio: "Downloading audio", processing: "Processing (converting / tagging)…" };
+window.setOutDir = function (dir, isCustom) {
+    $("dirPath").textContent = dir || "";
+    $("dirPath").title = dir || "";
+    $("dirReset").hidden = !isCustom;
+    };
+    window.setQueue = function (items) {
+        var list = $("qList");
+        list.textContent = "";
+        if (!items || !items.length) { $("qBox").hidden = true; return; }
+        $("qBox").hidden = false;
+        $("qHdr").textContent = "Up next (" + items.length + ")";
+        items.forEach(function (it) {
+            var row = document.createElement("div");
+            row.className = "queue-item";
+            var span = document.createElement("span");
+            span.textContent = it.title || it.videoId;
+            var btn = document.createElement("button");
+            btn.className = "queue-rm";
+            btn.textContent = "\\u00d7";
+            btn.title = "Remove from queue";
+            btn.addEventListener("click", function () { post({ type: "queue-remove", videoId: it.videoId }); });
+            row.appendChild(span);
+            row.appendChild(btn);
+            list.appendChild(row);
+            });
+        };
 window.setState = function (s) {
     var views = document.querySelectorAll(".view");
     for (var i = 0; i < views.length; i++) views[i].hidden = views[i].id !== "v-" + s.view;
@@ -122,7 +165,10 @@ window.setState = function (s) {
         mp4.disabled = !heights.length;
         if (!heights.length) document.querySelector('input[value="mp3"]').checked = true;
         fillQuality();
+        if (s.outDir !== undefined) window.setOutDir(s.outDir, !!s.isCustomDir);
     } else if (s.view === "progress") {
+        if (s.title !== undefined) $("pTitle").textContent = s.title || "";
+        if (s.queue !== undefined) window.setQueue(s.queue);
         var label = STAGES[s.stage] || "Starting…";
         var pct = s.percent;
         $("pStage").textContent = (pct !== null && pct !== undefined && s.stage !== "processing") ? label + " – " + pct.toFixed(1) + "%" : label;
@@ -146,6 +192,8 @@ $("start").addEventListener("click", function () {
 });
 $("openFolder").addEventListener("click", function () { post({ type: "open-folder" }); });
 $("closeBtn").addEventListener("click", function () { post({ type: "close" }); });
+$("dirChange").addEventListener("click", function () { post({ type: "choose-dir" }); });
+$("dirReset").addEventListener("click", function () { post({ type: "reset-dir" }); });
 document.querySelectorAll('input[name="kind"]').forEach(function (r) { r.addEventListener("change", fillQuality); });
 </script>
 </body>
