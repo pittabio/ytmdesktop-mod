@@ -86,12 +86,13 @@ export async function cleanupPartials(dir: string, videoId: string): Promise<voi
     }
 }
 
-function errorFrom(stderr: string, code: number | null): Error {
+function errorFrom(stderr: string, code: number | null, signal: NodeJS.Signals | null = null): Error {
     const lines = stderr
     .split(/\r?\n/)
     .map(l => l.trim())
     .filter(Boolean);
-    const msg = [...lines].reverse().find(l => l.startsWith("ERROR")) ?? lines[lines.length - 1] ?? `yt-dlp exited with code ${code}`;
+    const fallback = signal ? `yt-dlp terminated (${signal})` : `yt-dlp exited with code ${code}`;
+    const msg = [...lines].reverse().find(l => l.startsWith("ERROR")) ?? lines[lines.length - 1] ?? fallback;
     return new Error(msg.replace(/^ERROR:\s*/, "").slice(0, 300));
 }
 
@@ -107,8 +108,8 @@ export function fetchInfo(bin: string, url: string, deno: string | null, onSpawn
         child.stdout!.on("data", d => (out += d));
         child.stderr!.on("data", d => (err += d));
         child.on("error", reject);
-        child.on("close", code => {
-            if (code !== 0) return reject(errorFrom(err, code));
+        child.on("close", (code, signal) => {
+            if (code !== 0) return reject(errorFrom(err, code, signal));
             try {
                 const j = JSON.parse(out) as { title?: string; formats?: { vcodec?: string; height?: number }[] };
                 const heights = [
@@ -150,7 +151,10 @@ export function runDownload(p: DownloadParams, onSpawn: (c: ChildProcess) => voi
 
     if (p.kind === "mp4") {
         const h = p.height;
-        args.push("-f", `bv*[height<=${h}][vcodec^=avc1]+ba[ext=m4a]/bv*[height<=${h}]+ba/b[height<=${h}]`, "--merge-output-format", "mp4");
+        const fmt = h
+            ? `bv*[height<=${h}][vcodec^=avc1]+ba[ext=m4a]/bv*[height<=${h}]+ba/b[height<=${h}]`
+            : "bv*[vcodec^=avc1]+ba[ext=m4a]/bv*+ba/b";
+        args.push("-f", fmt, "--merge-output-format", "mp4");
     } else {
         args.push("-f", "ba/b", "-x", "--audio-format", "mp3", "--audio-quality", p.audioQuality ?? "0", "--embed-thumbnail");
     }
@@ -198,10 +202,18 @@ export function runDownload(p: DownloadParams, onSpawn: (c: ChildProcess) => voi
         });
         child.stderr!.on("data", (d: string) => (err += d));
         child.on("error", reject);
-        child.on("close", code => {
+        child.on("close", async (code, signal) => {
             if (buf) handleLine(buf);
-            if (code === 0) resolve(finalPath);
-            else reject(errorFrom(err, code));
+            if (code === 0) {
+                if (finalPath) {
+                    const exists = await fs.stat(finalPath).then(s => s.isFile(), () => false);
+                    resolve(exists ? finalPath : null);
+                } else {
+                    resolve(null);
+                }
+            } else {
+                reject(errorFrom(err, code, signal));
+            }
         });
     });
 }

@@ -41,7 +41,7 @@ export type StoreSchema = {
     // CUSTOM
     /* AdBlocker */ adBlockerEnabled: boolean;
     /* Non-Stop */ nonStopEnabled: boolean;
-    /* Downloader */ downloaderEnabled: boolean;
+    /* Downloader */ downloaderEnabled: boolean; downloaderOutputDir: string | null;
   };
   shortcuts: {
     playPause: string;

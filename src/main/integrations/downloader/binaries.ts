@@ -232,89 +232,112 @@ async function maybeUpdateYtDlp(target: string, dir: string, ctx: BinaryProgress
     }
 }
 
-export async function ensureYtDlp(ctx: BinaryProgressCtx): Promise<string> {
-    const onPath = await findInPath("yt-dlp");
-    if (onPath) return path.join(onPath, exe("yt-dlp"));
+const inFlight = new Map<string, Promise<unknown>>();
 
-    const dir = await getBinDir();
-    const target = path.join(dir, exe("yt-dlp"));
-    if (await isValidFile(target)) {
-        await maybeUpdateYtDlp(target, dir, ctx);
-        return target;
-    }
-
-    const base = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/";
-    const asset = isWin ? "yt-dlp.exe" : isMac ? "yt-dlp_macos" : process.arch === "arm64" ? "yt-dlp_linux_aarch64" : "yt-dlp_linux";
-    await withTempDir(dir, "yt-dlp", async tmpDir => {
-        const staged = path.join(tmpDir, exe("yt-dlp"));
-        await downloadVerified(base, "SHA2-256SUMS", asset, staged, "yt-dlp", ctx);
-        await promoteBinary(staged, target);
+function singleFlight<T>(key: string, signal: AbortSignal, fn: () => Promise<T>): Promise<T> {
+    const prev = inFlight.get(key);
+    const next = (prev ? prev.catch(() => undefined) : Promise.resolve()).then(() => {
+        if (signal.aborted) throw signal.reason ?? new Error("Aborted");
+        return fn();
     });
-    await fs.writeFile(path.join(dir, ".yt-dlp-checked"), String(Date.now()), "utf8").catch(() => undefined);
-    return target;
+    const tracked = next.finally(() => {
+        if (inFlight.get(key) === tracked) inFlight.delete(key);
+    });
+        inFlight.set(key, tracked);
+        return tracked;
+}
+
+export async function ensureYtDlp(ctx: BinaryProgressCtx): Promise<string> {
+    return singleFlight("yt-dlp", ctx.signal, async () => {
+        const onPath = await findInPath("yt-dlp");
+        if (onPath) return path.join(onPath, exe("yt-dlp"));
+
+        const dir = await getBinDir();
+        const target = path.join(dir, exe("yt-dlp"));
+        if (await isValidFile(target)) {
+            await maybeUpdateYtDlp(target, dir, ctx);
+            return target;
+        }
+
+        const base = "https://github.com/yt-dlp/yt-dlp/releases/latest/download/";
+        const asset = isWin ? "yt-dlp.exe" : isMac ? "yt-dlp_macos" : process.arch === "arm64" ? "yt-dlp_linux_aarch64" : "yt-dlp_linux";
+        await withTempDir(dir, "yt-dlp", async tmpDir => {
+            const staged = path.join(tmpDir, exe("yt-dlp"));
+            await downloadVerified(base, "SHA2-256SUMS", asset, staged, "yt-dlp", ctx);
+            await promoteBinary(staged, target);
+        });
+        await fs.writeFile(path.join(dir, ".yt-dlp-checked"), String(Date.now()), "utf8").catch(() => undefined);
+        return target;
+    });
 }
 
 export async function ensureDeno(ctx: BinaryProgressCtx): Promise<string> {
-    const onPath = await findInPath("deno");
-    if (onPath) return path.join(onPath, exe("deno"));
+    return singleFlight("deno", ctx.signal, async () => {
 
-    const dir = await getBinDir();
-    const target = path.join(dir, exe("deno"));
-    if (await isValidFile(target)) return target;
+        const onPath = await findInPath("deno");
+        if (onPath) return path.join(onPath, exe("deno"));
 
-    const base = "https://github.com/denoland/deno/releases/latest/download/";
-    const arch = process.arch === "arm64" ? "aarch64" : "x86_64";
-    const triple = isWin ? "x86_64-pc-windows-msvc" : isMac ? `${arch}-apple-darwin` : `${arch}-unknown-linux-gnu`;
-    const asset = `deno-${triple}.zip`;
-    await withTempDir(dir, "deno", async tmpDir => {
-        const zip = path.join(tmpDir, "deno.zip");
-        const staged = path.join(tmpDir, exe("deno"));
-        await downloadVerified(base, `${asset}.sha256sum`, asset, zip, "Deno", ctx);
-        ctx.onStatus("Extracting Deno…", null);
-        await extractZip(zip, { [exe("deno")]: staged });
-        await promoteBinary(staged, target);
+        const dir = await getBinDir();
+        const target = path.join(dir, exe("deno"));
+        if (await isValidFile(target)) return target;
+
+        const base = "https://github.com/denoland/deno/releases/latest/download/";
+        const arch = process.arch === "arm64" ? "aarch64" : "x86_64";
+        const triple = isWin ? "x86_64-pc-windows-msvc" : isMac ? `${arch}-apple-darwin` : `${arch}-unknown-linux-gnu`;
+        const asset = `deno-${triple}.zip`;
+        await withTempDir(dir, "deno", async tmpDir => {
+            const zip = path.join(tmpDir, "deno.zip");
+            const staged = path.join(tmpDir, exe("deno"));
+            await downloadVerified(base, `${asset}.sha256sum`, asset, zip, "Deno", ctx);
+            ctx.onStatus("Extracting Deno…", null);
+            await extractZip(zip, { [exe("deno")]: staged });
+            await promoteBinary(staged, target);
+        });
+
+        return target;
     });
-    return target;
 }
 
 export async function ensureFfmpeg(ctx: BinaryProgressCtx): Promise<string> {
-    const dir = await getBinDir();
-    if ((await isValidFile(path.join(dir, exe("ffmpeg")))) && (await isValidFile(path.join(dir, exe("ffprobe"))))) {
-        return dir;
-    }
-
-    const onPath = await findInPath("ffmpeg");
-    if (onPath && (await isValidFile(path.join(onPath, exe("ffprobe"))))) {
-        return onPath;
-    }
-
-    if (isMac) throw new Error("ffmpeg not found. Install it with Homebrew: brew install ffmpeg");
-
-    const base = "https://github.com/yt-dlp/FFmpeg-Builds/releases/latest/download/";
-    await withTempDir(dir, "ffmpeg", async tmpDir => {
-        const stagedFfmpeg = path.join(tmpDir, exe("ffmpeg"));
-        const stagedFfprobe = path.join(tmpDir, exe("ffprobe"));
-        if (isWin) {
-            const zip = path.join(tmpDir, "ffmpeg.zip");
-            await downloadVerified(base, "checksums.sha256", "ffmpeg-master-latest-win64-gpl.zip", zip, "ffmpeg", ctx);
-            ctx.onStatus("Extracting ffmpeg…", null);
-            await extractZip(zip, {
-                "bin/ffmpeg.exe": stagedFfmpeg,
-                "bin/ffprobe.exe": stagedFfprobe
-            });
-        } else {
-            const archive = path.join(tmpDir, "ffmpeg.tar.xz");
-            const name = process.arch === "arm64" ? "linuxarm64" : "linux64";
-            await downloadVerified(base, "checksums.sha256", `ffmpeg-master-latest-${name}-gpl.tar.xz`, archive, "ffmpeg", ctx);
-            ctx.onStatus("Extracting ffmpeg…", null);
-            await runCmd(
-                "tar",
-                ["-xJf", archive, "-C", tmpDir, "--strip-components=2", "--wildcards", "*/bin/ffmpeg", "*/bin/ffprobe"],
-                ctx.signal
-            );
+    return singleFlight("ffmpeg", ctx.signal, async () => {
+        const dir = await getBinDir();
+        if ((await isValidFile(path.join(dir, exe("ffmpeg")))) && (await isValidFile(path.join(dir, exe("ffprobe"))))) {
+            return dir;
         }
-        await promoteBinary(stagedFfmpeg, path.join(dir, exe("ffmpeg")));
-        await promoteBinary(stagedFfprobe, path.join(dir, exe("ffprobe")));
+
+        const onPath = await findInPath("ffmpeg");
+        if (onPath && (await isValidFile(path.join(onPath, exe("ffprobe"))))) {
+            return onPath;
+        }
+
+        if (isMac) throw new Error("ffmpeg not found. Install it with Homebrew: brew install ffmpeg");
+
+        const base = "https://github.com/yt-dlp/FFmpeg-Builds/releases/latest/download/";
+        await withTempDir(dir, "ffmpeg", async tmpDir => {
+            const stagedFfmpeg = path.join(tmpDir, exe("ffmpeg"));
+            const stagedFfprobe = path.join(tmpDir, exe("ffprobe"));
+            if (isWin) {
+                const zip = path.join(tmpDir, "ffmpeg.zip");
+                await downloadVerified(base, "checksums.sha256", "ffmpeg-master-latest-win64-gpl.zip", zip, "ffmpeg", ctx);
+                ctx.onStatus("Extracting ffmpeg…", null);
+                await extractZip(zip, {
+                    "bin/ffmpeg.exe": stagedFfmpeg,
+                    "bin/ffprobe.exe": stagedFfprobe
+                });
+            } else {
+                const archive = path.join(tmpDir, "ffmpeg.tar.xz");
+                const name = process.arch === "arm64" ? "linuxarm64" : "linux64";
+                await downloadVerified(base, "checksums.sha256", `ffmpeg-master-latest-${name}-gpl.tar.xz`, archive, "ffmpeg", ctx);
+                ctx.onStatus("Extracting ffmpeg…", null);
+                await runCmd(
+                    "tar",
+                    ["-xJf", archive, "-C", tmpDir, "--strip-components=2", "--wildcards", "*/bin/ffmpeg", "*/bin/ffprobe"],
+                    ctx.signal
+                );
+            }
+            await promoteBinary(stagedFfmpeg, path.join(dir, exe("ffmpeg")));
+            await promoteBinary(stagedFfprobe, path.join(dir, exe("ffprobe")));
+        });
+        return dir;
     });
-    return dir;
 }
