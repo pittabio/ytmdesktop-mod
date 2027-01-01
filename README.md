@@ -72,6 +72,8 @@ Download the archive matching your system from the [Releases page](https://githu
   mkdir -p ~/.cache/ytmd-mod && cd ~/.cache/ytmd-mod
   curl -LO https://raw.githubusercontent.com/pittabio/ytmdesktop-mod/main/packaging/arch/PKGBUILD
   makepkg -si
+  # Optional: clean up temporary build files
+  cd ~ && rm -rf ~/.cache/ytmd-mod
   ```
   To uninstall: `sudo pacman -R youtube-music-desktop-app-mod-bin`
   
