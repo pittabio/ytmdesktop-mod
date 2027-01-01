@@ -48,7 +48,46 @@ All custom modifications are integrated into the v2.1.0 modular architecture and
 
 Installers for **Windows** (`.exe`), **Linux** (`.deb`, `.rpm`), and **macOS** (Intel `.zip`) are available on the [**Releases page**](https://github.com/pittabio/ytmdesktop-mod/releases).
 
-> **Note:** `Windows ARM64` and `macOS ARM64` (Apple Silicon) builds are not published due to an issue with GitHub.
+> **Note:** `Windows ARM64` (can run the `x64` installer via Windows emulation) and `macOS ARM64` are not currently published due to GitHub runner limits.
+
+### 🐧 Linux Installation
+
+* **Debian / Ubuntu / Mint / Pop!_OS (`.deb`):**
+  Double-click the `.deb` file or install it via terminal:
+  ```sh
+  sudo apt install ./youtube-music-desktop-app-mod_*_amd64.deb
+  ```
+  
+* **Fedora / RHEL / openSUSE** (**`.rpm`**):
+  Double-click the `.rpm` file or install it via terminal:
+  ```sh
+  sudo dnf install ./youtube-music-desktop-app-mod-*.x86_64.rpm
+  ```
+  
+* **Arch Linux / CachyOS / Manjaro:**
+  You can either extract the `.deb` package to run it standalone, or convert and install it with `pacman`:
+  ```sh
+  # Option A: Convert and install with debtap
+  paru -S debtap && sudo debtap -u
+  debtap -q youtube-music-desktop-app-mod_*_amd64.deb
+  sudo pacman -U youtube-music-desktop-app-mod-*.pkg.tar.zst
+
+  # Option B: Run directly from source / local package
+  pnpm package
+  ./out/YouTube\ Music\ Desktop\ App\ Mod-linux-x64/youtube-music-desktop-app-mod
+  ```
+  
+### 🍎 macOS Installation
+
+1. Download `YouTube.Music.Desktop.App.Mod-darwin-x64-*.zip` from the [Releases page](https://github.com/pittabio/ytmdesktop-mod/releases).
+2. Unzip the file and move YouTube Music Desktop App Mod.app into your `/Applications` folder.
+3. **First launch (Gatekeeper workaround)**: Because the application **is not** signed with an official *Apple Developer ID*, macOS will block it on first start. To allow it:
+    * Right-click (or Control-click) the app in /Applications and select Open, then click Open in the confirmation dialog; 
+    OR
+    * Run this command in Terminal:
+      ```sh
+      xattr -cr "/Applications/YouTube Music Desktop App Mod.app"
+      ```
 
 ## 🛠️ Running from Source
 
