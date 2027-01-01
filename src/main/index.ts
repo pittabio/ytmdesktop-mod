@@ -680,25 +680,29 @@ app.on("ready", async () => {
       }
     });
     changelogWindow.ipcHandle("changelog:getReleaseMetadata", async () => {
-      try {
-        const feedUrl = autoUpdater.getFeedUrlNoPlatform();
-        // Not all platforms are supported so we just use win32 to grab the notes
-        const res = await fetch(`${feedUrl}/win32/${configStore.get("metadata.appVersion")}`);
-        if (res.ok && res.status != 204) {
-          const json = await res.json();
-          return json
-        }
+      const ver = app.getVersion();
+      const fallback = {
+        name: `v${ver}`,
+        notes: `Full release notes and changelog are available on [GitHub Releases](https://github.com/pittabio/ytmdesktop-mod/releases/tag/v${ver}).`
+      };
 
-        return {
-          name: app.getVersion(),
-          notes: "# Failed to retrieve changelog"
+      try {
+        const res = await fetch(`https://api.github.com/repos/pittabio/ytmdesktop-mod/releases/tags/v${ver}`, {
+          headers: { "User-Agent": "ytmdesktop-mod" }
+        });
+        if (res.ok) {
+          const json = await res.json() as { name?: string; body?: string };
+          if (json.body && json.body.trim()) {
+            return {
+              name: json.name || `v${ver}`,
+              notes: json.body
+            };
+          }
         }
-      } catch(err) {
-        log.warn("Failed to retrieve changelog", err);
-        return {
-          name: app.getVersion(),
-          notes: "# Failed to retrieve changelog"
-        }
+        return fallback;
+      } catch (err) {
+        log.warn("[Changelog] Could not fetch release notes from GitHub", err);
+        return fallback;
       }
     });
     changelogWindow.setWindowOpenHandler(details => {
