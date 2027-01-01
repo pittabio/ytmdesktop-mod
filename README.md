@@ -46,11 +46,13 @@ All custom modifications are integrated into the v2.1.0 modular architecture and
   
 ## 📥 Download
 
-Installers for **Windows** (`.exe`), **Linux** (`.deb`, `.rpm`), and **macOS** (Intel `.zip`) are available on the [**Releases page**](https://github.com/pittabio/ytmdesktop-mod/releases).
+Installers for **Windows** (`.exe`), **Linux** (`.deb`, `.rpm`), and **macOS** (Intel & Apple Silicon `.zip`) are available on the [**Releases page**](https://github.com/pittabio/ytmdesktop-mod/releases).
 
-> **Note:** `Windows ARM64` (can run the `x64` installer via Windows emulation) and `macOS ARM64` are not currently published due to GitHub runner limits.
+> **Note:** `Windows ARM64` native builds are not published. Windows 11 ARM users can run the `x64` installer via built-in emulation.
 
 ### 🐧 Linux Installation
+
+Download the archive matching your system from the [Releases page](https://github.com/pittabio/ytmdesktop-mod/releases)
 
 * **Debian / Ubuntu / Mint / Pop!_OS (`.deb`):**
   Double-click the `.deb` file or install it via terminal:
@@ -64,26 +66,24 @@ Installers for **Windows** (`.exe`), **Linux** (`.deb`, `.rpm`), and **macOS** (
   sudo dnf install ./youtube-music-desktop-app-mod-*.x86_64.rpm
   ```
   
-* **Arch Linux / CachyOS / Manjaro:**
-  You can either extract the `.deb` package to run it standalone, or convert and install it with `pacman`:
+* **Arch Linux / CachyOS / Manjaro (x64):**
+  Requires `base-devel`. Run these commands (they also work in fish):
   ```sh
-  # Option A: Convert and install with debtap
-  paru -S debtap && sudo debtap -u
-  debtap -q youtube-music-desktop-app-mod_*_amd64.deb
-  sudo pacman -U youtube-music-desktop-app-mod-*.pkg.tar.zst
-
-  # Option B: Run directly from source / local package
-  pnpm package
-  ./out/YouTube\ Music\ Desktop\ App\ Mod-linux-x64/youtube-music-desktop-app-mod
+  mkdir -p ~/.cache/ytmd-mod && cd ~/.cache/ytmd-mod
+  curl -LO https://raw.githubusercontent.com/pittabio/ytmdesktop-mod/main/packaging/arch/PKGBUILD
+  makepkg -si
   ```
+  To uninstall: `sudo pacman -R youtube-music-desktop-app-mod-bin`
   
 ### 🍎 macOS Installation
 
-1. Download `YouTube.Music.Desktop.App.Mod-darwin-x64-*.zip` from the [Releases page](https://github.com/pittabio/ytmdesktop-mod/releases).
+1. Download the archive matching your Mac from the [Releases page](https://github.com/pittabio/ytmdesktop-mod/releases):
+   * **Apple Silicon (M1/M2/M3/M4):** [`YouTube.Music.Desktop.App.Mod-darwin-arm64-*.zip`](https://github.com/pittabio/ytmdesktop-mod/releases/download/v2.1.0-mod2/YouTube.Music.Desktop.App.Mod-darwin-arm64-2.1.0-mod2.zip)
+   * **Intel Mac:** [`YouTube.Music.Desktop.App.Mod-darwin-x64-*.zip`](https://github.com/pittabio/ytmdesktop-mod/releases/download/v2.1.0-mod2/YouTube.Music.Desktop.App.Mod-darwin-x64-2.1.0-mod2.zip)
 2. Unzip the file and move YouTube Music Desktop App Mod.app into your `/Applications` folder.
 3. **First launch (Gatekeeper workaround)**: Because the application **is not** signed with an official *Apple Developer ID*, macOS will block it on first start. To allow it:
     * Right-click (or Control-click) the app in /Applications and select Open, then click Open in the confirmation dialog; 
-    OR
+    **OR**
     * Run this command in Terminal:
       ```sh
       xattr -cr "/Applications/YouTube Music Desktop App Mod.app"

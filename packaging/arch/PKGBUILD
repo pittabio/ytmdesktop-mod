@@ -1,0 +1,19 @@
+pkgname=youtube-music-desktop-app-mod-bin
+pkgver=2.1.0.mod2
+pkgrel=1
+pkgdesc="YouTube Music Desktop App - Modded"
+arch=('x86_64')
+url="https://github.com/pittabio/ytmdesktop-mod"
+license=('GPL-3.0-only')
+depends=('gtk3' 'nss' 'alsa-lib' 'libxss' 'libxtst' 'libnotify' 'libsecret' 'xdg-utils')
+options=('!strip')
+source=("$url/releases/download/v2.1.0-mod2/youtube-music-desktop-app-mod_2.1.0-mod2_amd64.deb")
+sha256sums=('b6078e194648b4d65f3ff0f864092fe26d400d0c6d513f23be446b6ad76c15b8')
+
+package() {
+  bsdtar -xf "$srcdir"/data.tar.* -C "$pkgdir"
+  if [ -f "$pkgdir/usr/share/pixmaps/youtube-music-desktop-app-mod.png" ]; then
+    install -Dm644 "$pkgdir/usr/share/pixmaps/youtube-music-desktop-app-mod.png" \
+      "$pkgdir/usr/share/icons/hicolor/512x512/apps/youtube-music-desktop-app-mod.png"
+  fi
+}
